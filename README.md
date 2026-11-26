@@ -1,10 +1,20 @@
 # ProofLine AI
 
-AI Data Incident Investigation & Recovery Platform.
+**AI data incident investigation & recovery platform.** Detects data pipeline incidents, traces their lineage, estimates business impact, and safely simulates recovery, with every finding backed by evidence.
 
-Evidence-driven data reliability portfolio project featuring incident detection, data lineage, Safe Replay, business impact analysis, and controlled reliability evaluation.
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white) ![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-D71F00?logo=sqlalchemy&logoColor=white) ![pytest](https://img.shields.io/badge/pytest-0A9EDC?logo=pytest&logoColor=white)
 
-Implemented through Phase 8: a FastAPI/PostgreSQL backend and a React/TypeScript investigation dashboard, with Arabic RTL as the default and optional English. Investigation uses a clearly labeled **deterministic fallback by default**. An optional evidence-constrained OpenAI adapter exists, but **no real LLM inference call has been verified**; provider responses in automated tests are mocked. No correction is automatically applied.
+## ✨ Highlights
+
+- 🔍 **Detects 4 incident types:** duplicate records, missing downstream identities, schema drift, late-arriving data
+- 🧬 **Data lineage:** confirmed vs. missing/unknown links, with evidence references
+- 💰 **Business impact:** verifies quantity, price, mapping and currency before computing any value
+- 🧪 **Reliability Lab:** injects reproducible faults and measures precision / recall / F1 against ground truth
+- ♻️ **Safe Replay:** simulates recovery while preserving the original data, with no auto-applied corrections
+- 🌐 **Bilingual dashboard:** Arabic (RTL) by default, English optional
+- 📊 **Evaluated on real data:** 1,000 lines of the UCI *Online Retail* dataset (743 accepted, 257 intentionally rejected under the data contract)
+
+> **Scope note:** Implemented through Phase 8. Investigation uses a clearly labeled deterministic fallback by default; an optional evidence-constrained OpenAI adapter exists, but no real LLM call has been verified (provider responses in tests are mocked).
 
 ## Architecture and supported behavior
 
