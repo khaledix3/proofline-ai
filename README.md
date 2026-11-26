@@ -2,6 +2,12 @@
 
 **AI data incident investigation & recovery platform.** Detects data pipeline incidents, traces their lineage, estimates business impact, and safely simulates recovery, with every finding backed by evidence.
 
+![ProofLine AI investigation workspace](docs/screenshots/investigation.jpg)
+
+| Data Health | Observed run history | Reliability Lab |
+|---|---|---|
+| ![Data Health](docs/screenshots/data-health.jpg) | ![Run history](docs/screenshots/run-history.jpg) | ![Reliability Lab](docs/screenshots/reliability-lab.jpg) |
+
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white) ![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-D71F00?logo=sqlalchemy&logoColor=white) ![pytest](https://img.shields.io/badge/pytest-0A9EDC?logo=pytest&logoColor=white)
 
 ## ✨ Highlights
