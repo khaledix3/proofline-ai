@@ -2,6 +2,8 @@
 
 **Evidence-driven data reliability platform.** ProofLine detects incidents in data pipelines, traces their lineage, estimates business impact, and simulates safe recovery. Every finding is backed by evidence.
 
+**🔗 Live demo: [proofline-ai-phi.vercel.app](https://proofline-ai-phi.vercel.app)** (runs on synthetic sample data)
+
 > Built with Python, FastAPI, PostgreSQL, SQLAlchemy/Alembic, React and TypeScript.
 
 ![ProofLine investigation workspace](docs/screenshots/investigation.jpg)
