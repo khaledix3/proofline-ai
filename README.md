@@ -6,11 +6,21 @@
 
 > Built with Python, FastAPI, PostgreSQL, SQLAlchemy/Alembic, React and TypeScript.
 
-![ProofLine investigation workspace](docs/screenshots/investigation.jpg)
+![ProofLine home: plain-language intro, try-your-own-data, and problems explained in simple words](docs/screenshots/home-dark.jpg)
+
+| Try it with your own CSV | Mobile (light mode) |
+|---|---|
+| ![Upload a CSV and see every rejected line with a plain reason](docs/screenshots/try-your-data.jpg) | ![Mobile layout](docs/screenshots/mobile-light.jpg) |
+
+<details><summary>Technical views (lineage, data health, reliability lab)</summary>
+
+![Investigation workspace](docs/screenshots/investigation.jpg)
 
 | Data Health | Run history | Reliability Lab |
 |---|---|---|
 | ![Data Health](docs/screenshots/data-health.jpg) | ![Run history](docs/screenshots/run-history.jpg) | ![Reliability Lab](docs/screenshots/reliability-lab.jpg) |
+
+</details>
 
 ---
 
@@ -25,6 +35,9 @@ When a pipeline breaks silently (duplicates, missing records, schema changes, la
 - **Business impact**: checks quantity, price, mapping and currency before computing any value
 - **Reliability Lab**: injects reproducible faults and measures **precision / recall / F1** against ground truth
 - **Safe Replay**: simulates recovery while keeping the original data unchanged
+- **Plain-language mode**: every problem explained as "what happened / why it matters / think of it like", technical evidence one click away
+- **Try your own data**: upload a CSV (or one-click example) and see every rejected line with a plain reason. Uploads are private to your browser for 24 h and rate-limited
+- **Dark and light themes**, auto-refreshing data, mobile layout
 - **Bilingual dashboard**: Arabic (RTL) and English
 
 ## Evaluation
@@ -66,6 +79,8 @@ To load sample data: `POST /pipeline-runs/test`.
 
 ```bash
 pytest   # run tests (needs TEST_DATABASE_URL in .env.test)
+cd frontend && npm test                     # unit tests
+npx playwright test                         # end-to-end (needs: npm i --no-save @playwright/test)
 ```
 
 ## Roadmap
