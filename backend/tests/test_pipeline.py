@@ -281,3 +281,25 @@ def test_reconciliation_detects_double_classification(db_engine):
         with pytest.raises(ValueError, match='partition'):
             service.reconcile_counts(session, run_id)
         session.rollback()  # Only this fixture's isolated database/schema was touched.
+
+
+def test_api_upload_csv(db_engine):
+    def test_session():
+        with Session(db_engine) as session:
+            yield session
+    app.dependency_overrides[get_session] = test_session
+    try:
+        with TestClient(app) as client:
+            csv = service.SAMPLE_PATH.read_text(encoding="utf-8")
+            uploaded = client.post('/pipeline-runs/upload', json={'csv': csv, 'name': 'mine.csv'})
+            assert uploaded.status_code == 201
+            result = uploaded.json()
+            assert result['counts'] == EXPECTED
+            assert result['source_name'] == 'upload: mine.csv'
+            bad = client.post('/pipeline-runs/upload', json={'csv': 'a,b\n1,2\n'})
+            assert bad.status_code == 422
+            assert bad.json()['detail']['error'] == 'BAD_HEADER'
+            empty = client.post('/pipeline-runs/upload', json={'csv': ','.join(COLUMNS) + '\n'})
+            assert empty.json()['detail']['error'] == 'NO_ROWS'
+    finally:
+        app.dependency_overrides.pop(get_session, None)

@@ -2,6 +2,7 @@ from uuid import UUID
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
 from sqlalchemy import select, func
 from app.models import PipelineRun, DatasetImport
 from sqlalchemy.exc import SQLAlchemyError
@@ -10,7 +11,8 @@ from sqlalchemy.orm import Session
 from app.database import get_session
 from app.lineage.service import run_lineage
 from app.pipeline.scenarios import Scenario, run_fault_scenario
-from app.pipeline.service import PipelineProcessingError, get_run_result, run_local_sample
+from app.pipeline.ingestion import COLUMNS
+from app.pipeline.service import PipelineProcessingError, execute_pipeline, get_run_result, run_local_sample
 
 router = APIRouter(prefix="/pipeline-runs", tags=["local pipeline"])
 
@@ -42,6 +44,37 @@ def list_pipeline_runs(source_kind: Literal["local_demo", "uci_real", "uci_contr
 def launch_test_run(session: Session = Depends(get_session)):
     try:
         run_id = run_local_sample(session)
+        return get_run_result(session, run_id)
+    except PipelineProcessingError as exc:
+        raise HTTPException(500, detail={"error": "PROCESSING_FAILED", "run_id": exc.run_id}) from None
+    except SQLAlchemyError:
+        raise HTTPException(503, detail="Database unavailable or migrations missing; see README.") from None
+
+
+MAX_UPLOAD_BYTES = 200_000
+MAX_UPLOAD_ROWS = 2_000
+
+
+class UploadRequest(BaseModel):
+    csv: str = Field(min_length=1, max_length=MAX_UPLOAD_BYTES)
+    name: str = Field(default="my-data.csv", max_length=100)
+
+
+@router.post("/upload", status_code=201)
+def upload_csv(body: UploadRequest, session: Session = Depends(get_session)):
+    """Run the pipeline on a small CSV the visitor provides (try-it-yourself)."""
+    text = body.csv.lstrip("\ufeff").replace("\r\n", "\n")
+    lines = [line for line in text.split("\n") if line.strip()]
+    header = [cell.strip() for cell in lines[0].split(",")] if lines else []
+    if header != list(COLUMNS):
+        raise HTTPException(422, detail={"error": "BAD_HEADER", "expected": list(COLUMNS), "received": header[:20]})
+    if len(lines) < 2:
+        raise HTTPException(422, detail={"error": "NO_ROWS"})
+    if len(lines) - 1 > MAX_UPLOAD_ROWS:
+        raise HTTPException(422, detail={"error": "TOO_MANY_ROWS", "limit": MAX_UPLOAD_ROWS})
+    name = "upload: " + "".join(ch for ch in body.name if ch.isprintable())[:80]
+    try:
+        run_id = execute_pipeline(session, "\n".join(lines) + "\n", name)
         return get_run_result(session, run_id)
     except PipelineProcessingError as exc:
         raise HTTPException(500, detail={"error": "PROCESSING_FAILED", "run_id": exc.run_id}) from None
