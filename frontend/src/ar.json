@@ -333,5 +333,11 @@
   "Historical incident observations": "ملاحظات الحوادث التاريخية",
   "Saved detection-time incidents per actual run, not a continuous production time series.": "حوادث محفوظة وقت الكشف لكل تشغيل فعلي؛ ليست مراقبة مستمرة للإنتاج.",
   "Stored incidents per recorded run": "الحوادث المحفوظة لكل تشغيل مسجل",
-  "Trend colors: missing, duplicate, schema drift, late arrival.": "ألوان الخطوط: برتقالي للغياب، بنفسجي للتكرار، أخضر لتغير المخطط، وردي للتأخر."
+  "Trend colors: missing, duplicate, schema drift, late arrival.": "ألوان الخطوط: برتقالي للغياب، بنفسجي للتكرار، أخضر لتغير المخطط، وردي للتأخر.",
+  "Overview": "نظرة عامة",
+  "Fix & Replay": "الإصلاح والمحاكاة",
+  "About ProofLine": "عن ProofLine",
+  "ProofLine finds silent data-pipeline failures.": "ProofLine يكتشف الأعطال الصامتة في خطوط البيانات.",
+  "Pick an incident to see the evidence, trace where it came from, estimate its impact, and simulate a safe fix. Original data is never changed.": "اختر حادثة لترى الأدلة، وتتبّع مصدرها، وقدّر أثرها، وحاكِ إصلاحًا آمنًا. لا تُعدَّل البيانات الأصلية أبدًا.",
+  "Dismiss": "إغلاق"
 }

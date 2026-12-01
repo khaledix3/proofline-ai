@@ -1,4 +1,19 @@
 :root {
+  /* Design tokens */
+  --color-text: #202c43;
+  --color-muted: #64708a;
+  --color-bg: #f4f6fa;
+  --color-surface: #fff;
+  --color-border: #e3e8f1;
+  --color-accent: #3d5bd9;
+  --color-accent-soft: #eef2ff;
+  --color-accent-border: #c9d4fb;
+  --radius: 10px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
   font-family: Inter, "Segoe UI", Arial, sans-serif;
   color: #202c43;
   background: #f4f6fa;
