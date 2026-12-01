@@ -309,24 +309,6 @@ export function TryYourData({ onChecked }: { onChecked: (runId: string) => void 
           setResult(null);
         }}
       />
-      <div className="try-actions">
-        <button
-          className="primary"
-          disabled={busy || (!text.trim() && !upload) || (preview !== null && !mappingComplete(mapping))}
-          onClick={() =>
-            void (upload && preview
-              ? runCheck(upload, mapping)
-              : analyse(textToUpload("pasted-data.csv", text), true))
-          }
-        >
-          {busy ? tr("Checking…") : tr("Check my data")}
-        </button>
-        <small>
-          {tr(
-            "Only you can see what you upload, and it disappears from your view after 24 hours. Still, don't upload real names, emails or private data.",
-          )}
-        </small>
-      </div>
       {preview && (
         <div className="try-mapping">
           <h3>
@@ -358,6 +340,24 @@ export function TryYourData({ onChecked }: { onChecked: (runId: string) => void 
           )}
         </div>
       )}
+      <div className="try-actions">
+        <button
+          className="primary"
+          disabled={busy || (!text.trim() && !upload) || (preview !== null && !mappingComplete(mapping))}
+          onClick={() =>
+            void (upload && preview
+              ? runCheck(upload, mapping)
+              : analyse(textToUpload("pasted-data.csv", text), true))
+          }
+        >
+          {busy ? tr("Checking…") : tr("Check my data")}
+        </button>
+        <small>
+          {tr(
+            "Only you can see what you upload, and it disappears from your view after 24 hours. Still, don't upload real names, emails or private data.",
+          )}
+        </small>
+      </div>
       {error && <p className="try-error">{error}</p>}
       {result && (
         <div className="try-result">
