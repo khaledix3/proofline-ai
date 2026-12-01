@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import re
 
@@ -10,6 +11,7 @@ from app.investigation.schemas import ProviderSelection
 from app.config import PROJECT_ROOT
 
 ROOT = PROJECT_ROOT
+log = logging.getLogger("proofline.ai")
 
 
 class ProviderUnavailable(RuntimeError):
@@ -94,5 +96,8 @@ def select_evidence(packet: dict) -> tuple[ProviderSelection, str]:
         raise ProviderUnavailable("provider_response_rejected") from None
     except APITimeoutError:
         raise ProviderUnavailable("provider_timeout") from None
-    except Exception:
+    except Exception as exc:
+        # Log only the error type and HTTP status (never the message, key or evidence) for diagnosis.
+        log.warning("AI provider %s failed: %s status=%s", provider_name(), type(exc).__name__,
+                    getattr(exc, "status_code", None))
         raise ProviderUnavailable("provider_error") from None
