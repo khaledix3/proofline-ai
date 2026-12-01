@@ -189,8 +189,10 @@ async function requestOnce<T>(
     }
   } catch (error) {
     if (controller.signal.aborted && !options.signal?.aborted)
-      throw new Error(
-        "The backend request timed out. No source correction was requested. Refresh or retry.",
+      // Already waited 15 s: report it instead of retrying (status 408 = not retried).
+      throw Object.assign(
+        new Error("The backend request timed out. No source correction was requested. Refresh or retry."),
+        { status: 408 },
       );
     throw error;
   } finally {
