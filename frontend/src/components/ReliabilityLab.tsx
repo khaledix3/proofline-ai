@@ -3,7 +3,7 @@ import {decodeRuns,message,request} from "../api";
 import {decodeEvaluation,decodeEvaluations,type Evaluation,type Scores,type LabCase} from "../analytics";
 import {useResource} from "../hooks";
 import {tr} from "../i18n";
-import {human,short,date} from "../format";
+import {human,short,date,runLabel} from "../format";
 import {Loading,Notice,Empty} from "../ui";
 import {LineageView} from "./LineageView";
 import {Comparison} from "./ReplayView";
@@ -36,7 +36,7 @@ export function ReliabilityLab({revision,inspect}:{revision:number;inspect:(id:s
  }
  return <section><Notice>{tr("Faults run on private in-memory copies. Only the audit report is saved. Development source records are never corrected or fault-injected.")}</Notice><section className="panel"><h2>{tr("Configure an isolated experiment")}</h2><div className="filters">
  <label className="field">{tr("Source category")}<select value={kind} onChange={e=>{clear();setRunId("");setKind(e.target.value);}}><option value="uci_real">{tr("Real UCI data")}</option><option value="local_demo">{tr("Local synthetic demonstrations")}</option><option value="uci_controlled">{tr("Controlled faults on real data")}</option></select></label>
- <label className="field">{tr("Source run")}<select value={runId} onChange={e=>{clear();setRunId(e.target.value);}}><option value="">{tr("Select a run")}</option>{runs.data?.items.filter(r=>r.status==="completed").map(r=><option key={r.id} value={r.id}>{short(r.id)} · {r.source_name}</option>)}</select></label>
+ <label className="field">{tr("Source run")}<select value={runId} onChange={e=>{clear();setRunId(e.target.value);}}><option value="">{tr("Select a run")}</option>{runs.data?.items.filter(r=>r.status==="completed").map(r=><option key={r.id} value={r.id}>{runLabel(r)}</option>)}</select></label>
  <label className="field">{tr("Scenario")}<select value={scenario} onChange={e=>{clear();setScenario(e.target.value);}}>{scenarios.map(k=><option value={k} key={k}>{human(k)}</option>)}</select></label>
  <label className="field">{tr("Seed")}<input type="number" min="0" max="2147483647" value={seed} onChange={e=>{clear();setSeed(Number(e.target.value));}}/></label><label className="field">{tr("Valid source records")}<input type="number" min="2" max="50" value={limit} onChange={e=>{clear();setLimit(Number(e.target.value));}}/></label>
  <button className="primary" disabled={!runId||busy||!Number.isInteger(seed)||seed<0||seed>2147483647||!Number.isInteger(limit)||limit<2||limit>50} onClick={()=>load()}>{tr("Run isolated evaluation")}</button></div>{runs.loading&&<Loading/>}{runs.error&&<Notice error>{runs.error}</Notice>}</section>

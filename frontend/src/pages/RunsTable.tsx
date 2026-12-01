@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { SourceView } from "../components/SourceView";
-import { date, human, short } from "../format";
+import { date, human, runLabel, short } from "../format";
 import { tr } from "../i18n";
 import type { Run } from "../types";
 import { Badge, Empty, Icon } from "../ui";
@@ -53,7 +53,7 @@ export function RunsTable({
                 <tr key={run.id}>
                   <td>
                     <strong>
-                      <bdi dir="ltr">{run.source_name}</bdi>
+                      <bdi>{runLabel({ source_name: run.source_name })}</bdi>
                     </strong>
                     {run.source && (
                       <span className="source-badge">

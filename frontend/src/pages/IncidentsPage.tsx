@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { SourceFilter } from "../components/SourceFilter";
-import { labels, short } from "../format";
+import { labels, runLabel, short } from "../format";
 import { tr } from "../i18n";
 import type { IncidentType, Run } from "../types";
 import { Intro } from "../components/Intro";
@@ -50,7 +50,7 @@ export function IncidentsPage({
             )}
             {runs?.map((run) => (
               <option value={run.id} key={run.id}>
-                {short(run.id)} · {run.source_name}
+                {runLabel(run)}
               </option>
             ))}
           </select>
