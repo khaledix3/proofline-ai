@@ -3,17 +3,8 @@ import { SourceFilter } from "../components/SourceFilter";
 import { labels, short } from "../format";
 import { tr } from "../i18n";
 import type { IncidentType, Run } from "../types";
-import { Icon } from "../ui";
+import { Intro } from "../components/Intro";
 import { IncidentBrowser } from "./IncidentBrowser";
-
-const WELCOME_KEY = "proofline-welcome-dismissed";
-function welcomeDismissed() {
-  try {
-    return localStorage.getItem(WELCOME_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
 
 export function IncidentsPage({
   runs,
@@ -33,38 +24,9 @@ export function IncidentsPage({
   savedAudits: boolean;
 }) {
   const [type, setType] = useState("");
-  const [showWelcome, setShowWelcome] = useState(() => !welcomeDismissed());
   return (
     <>
-      {showWelcome && !savedAudits && (
-        <section className="welcome" aria-label={tr("About ProofLine")}>
-          <span className="welcome-icon">
-            <Icon name="trace" size={22} />
-          </span>
-          <div>
-            <strong>{tr("ProofLine finds silent data-pipeline failures.")}</strong>
-            <ol className="steps">
-              <li>{tr("Pick a problem from the list")}</li>
-              <li>{tr("Read what happened in simple words")}</li>
-              <li>{tr("Try a safe fix (your real data is never touched)")}</li>
-            </ol>
-          </div>
-          <button
-            className="ghost"
-            aria-label={tr("Dismiss")}
-            onClick={() => {
-              setShowWelcome(false);
-              try {
-                localStorage.setItem(WELCOME_KEY, "1");
-              } catch {
-                /* Storage may be unavailable. */
-              }
-            }}
-          >
-            ×
-          </button>
-        </section>
-      )}
+      {!savedAudits && <Intro />}
       <div className="filters toolbar">
         <SourceFilter
           value={sourceKind}

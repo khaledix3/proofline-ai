@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { tr, type Language } from "../i18n";
 import { Badge, Icon } from "../ui";
 import type { View } from "../router";
+import { getTheme, setTheme, type Theme } from "../theme";
+import { useState } from "react";
 
 const mainNav: [View, string, string][] = [
   ["Incidents", "incident", "Problems found"],
@@ -32,6 +34,7 @@ export function Layout({
   onRefresh: () => void;
   children: ReactNode;
 }) {
+  const [theme, updateTheme] = useState<Theme>(getTheme());
   return (
     <div className="app-shell" dir={language === "ar" ? "rtl" : "ltr"}>
       <aside className="sidebar">
@@ -112,6 +115,18 @@ export function Layout({
                 <option value="en">English</option>
               </select>
             </label>
+            <button
+              className="icon-button"
+              aria-label={tr(theme === "dark" ? "Switch to light mode" : "Switch to dark mode")}
+              title={tr(theme === "dark" ? "Switch to light mode" : "Switch to dark mode")}
+              onClick={() => {
+                const next: Theme = theme === "dark" ? "light" : "dark";
+                setTheme(next);
+                updateTheme(next);
+              }}
+            >
+              {theme === "dark" ? "☀" : "☾"}
+            </button>
             <button
               className="icon-button"
               aria-label={tr("Refresh backend data")}

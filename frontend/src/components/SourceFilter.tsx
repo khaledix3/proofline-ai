@@ -12,10 +12,10 @@ export function SourceFilter({
       {tr("Source category")}
       <select value={value} onChange={(event) => onChange(event.target.value)}>
         <option value="">{tr("All sources")}</option>
-        <option value="local_demo">{tr("Local synthetic demonstrations")}</option>
-        <option value="uci_real">{tr("Real UCI data")}</option>
+        <option value="local_demo">{tr("Practice examples")}</option>
+        <option value="uci_real">{tr("Real data")}</option>
         <option value="uci_controlled">
-          {tr("Controlled faults on real data")}
+          {tr("Planted mistakes")}
         </option>
       </select>
     </label>
