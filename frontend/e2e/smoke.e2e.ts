@@ -108,6 +108,6 @@ test("help chat answers about the open problem", async ({ page }, info) => {
   await page.getByRole("button", { name: "ساعدني" }).click();
   await page.screenshot({ path: `e2e-results/shots/${info.project.name}-chat-open.jpg`, type: "jpeg", quality: 60 });
   await page.getByRole("button", { name: "اشرحلي المشكلة المفتوحة ببساطة" }).click();
-  await expect(page.locator(".assistant-msg.assistant").last()).toContainText("سجلات مكررة");
+  await expect(page.locator(".assistant-msg.from-assistant").last()).toContainText("سجلات مكررة");
   await page.screenshot({ path: `e2e-results/shots/${info.project.name}-chat-answer.jpg`, type: "jpeg", quality: 60 });
 });

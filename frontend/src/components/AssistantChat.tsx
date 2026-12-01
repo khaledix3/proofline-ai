@@ -67,7 +67,7 @@ export function AssistantChat({ view }: { view: View }) {
     );
 
   return (
-    <section className="assistant" role="dialog" aria-label={tr("ProofLine helper")}>
+    <section className="assistant-panel" role="dialog" aria-label={tr("ProofLine helper")}>
       <header>
         <strong>{tr("ProofLine helper")}</strong>
         <button className="assistant-close" onClick={() => setOpen(false)} aria-label={tr("Close")}>
@@ -90,11 +90,11 @@ export function AssistantChat({ view }: { view: View }) {
           </>
         )}
         {messages.map((m, i) => (
-          <p key={i} className={`assistant-msg ${m.role}`}>
+          <p key={i} className={`assistant-msg from-${m.role}`}>
             {m.content}
           </p>
         ))}
-        {busy && <p className="assistant-msg assistant typing">{tr("Thinking…")}</p>}
+        {busy && <p className="assistant-msg from-assistant typing">{tr("Thinking…")}</p>}
       </div>
       <form
         className="assistant-input"

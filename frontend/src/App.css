@@ -2059,7 +2059,7 @@ input[placeholder*="audit"],
   font-size: 15px;
   box-shadow: 0 6px 20px #0005;
 }
-.assistant {
+.assistant-panel {
   position: fixed;
   bottom: 20px;
   inset-inline-end: 20px;
@@ -2074,7 +2074,7 @@ input[placeholder*="audit"],
   box-shadow: 0 10px 40px #0007;
   overflow: hidden;
 }
-.assistant header {
+.assistant-panel header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -2122,12 +2122,12 @@ input[placeholder*="audit"],
   max-width: 88%;
   color: var(--color-text);
 }
-.assistant-msg.user {
+.assistant-msg.from-user {
   align-self: flex-end;
   background: var(--color-accent);
   color: var(--color-surface);
 }
-.assistant-msg.assistant {
+.assistant-msg.from-assistant {
   align-self: flex-start;
   background: var(--color-bg);
 }
