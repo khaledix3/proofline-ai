@@ -37,10 +37,10 @@ const help: Partial<Record<View, Help>> = {
       "Press the button and read the score",
     ],
     terms: [
-      ["Scenario", "The kind of mistake we add on purpose (for example: copy an order)."],
-      ["Seed", "A number that makes the test come out the same every time. You can leave it."],
-      ["Valid source records", "How many orders to use in the test."],
-      ["Precision / Recall / F1", "Scores from 0 to 1. 1 means ProofLine caught every mistake with no false alarms."],
+      ["Scenario", "Which mistake we make on purpose. For example: copy an order."],
+      ["Seed", "No need to change it. It just makes the test give the same result if you run it again."],
+      ["Valid source records", "How many orders from the file we test with. 25 is enough."],
+      ["Precision / Recall / F1", "Like an exam grade: 1 means ProofLine caught every mistake and never got it wrong. Closer to 0 is worse."],
     ],
   },
 };
