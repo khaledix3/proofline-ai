@@ -18,4 +18,15 @@ def upgrade():
 
 
 def downgrade():
+    # Downgrades are usually chained further back; refuse before any DDL when an
+    # older migration would refuse, so a failed downgrade never half-applies.
+    if op.get_context().as_sql:
+        raise RuntimeError("Live audit safety check required")
+    bind = op.get_bind()
+    if bind.scalar(sa.text("SELECT count(*) FROM lab_evaluations")):
+        raise RuntimeError("Downgrade refused: durable reliability lab audit records would be lost")
+    if bind.scalar(sa.text("SELECT count(*) FROM replay_audits")):
+        raise RuntimeError("Downgrade refused: durable replay audit records would be lost")
+    if bind.scalar(sa.text("SELECT count(*) FROM dataset_imports")):
+        raise RuntimeError("Downgrade refused: source provenance would be lost")
     op.drop_table("visitor_uploads")
