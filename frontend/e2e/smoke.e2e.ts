@@ -82,3 +82,15 @@ test("one-click example shows results and rejected lines", async ({ page }, info
   await expect(rows.first()).toContainText("Same order number appears twice");
   await page.locator(".try").screenshot({ path: `e2e-results/shots/${info.project.name}-upload.jpg`, type: "jpeg", quality: 60 });
 });
+
+for (const slug of ["runs", "audits", "health", "lab"]) {
+  test(`page help on #/${slug}`, async ({ page }, info) => {
+    await page.addInitScript(() => localStorage.setItem("proofline-language", "ar"));
+    await mockApi(page);
+    await page.goto(`/#/${slug}`);
+    await expect(page.locator(".page-help")).toBeVisible();
+    await page.screenshot({
+      path: `e2e-results/shots/${info.project.name}-page-${slug}.jpg`, type: "jpeg", quality: 60,
+    });
+  });
+}

@@ -3,6 +3,7 @@ import { decodeHealth, decodeRuns } from "./api";
 import { HealthCenter } from "./components/HealthCenter";
 import { ReliabilityLab } from "./components/ReliabilityLab";
 import { SourceFilter } from "./components/SourceFilter";
+import { PageHelp } from "./components/PageHelp";
 import { useResource } from "./hooks";
 import { getLanguage, setLanguage, tr, type Language } from "./i18n";
 import { Layout } from "./layout/Layout";
@@ -69,6 +70,7 @@ export default function App() {
           )}
         </Notice>
       )}
+      <PageHelp view={view} />
       {view === "Runs" ? (
         <RunsPage
           runs={runs}
