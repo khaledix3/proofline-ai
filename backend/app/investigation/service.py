@@ -55,7 +55,7 @@ def investigate(session: Session, incident_id: str, *, use_llm: bool = False) ->
         try:
             proposed, model = provider.select_evidence(catalog.packet())
             selection = validate_selection(proposed, catalog)
-            generation.update(mode="llm_assisted_validated", llm_generated=True, reason=None, provider="openai", model=model,
+            generation.update(mode="llm_assisted_validated", llm_generated=True, reason=None, provider=provider.provider_name(), model=model,
                               method="LLM selected/prioritized verified catalog facts and allowed hypotheses; all text is server-rendered.")
         except ProviderUnavailable as error:
             generation["reason"] = error.reason

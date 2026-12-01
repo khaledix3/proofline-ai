@@ -18,12 +18,29 @@ class ProviderUnavailable(RuntimeError):
         super().__init__(reason)
 
 
-def settings():
+GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+GEMINI_DEFAULT_MODEL = "gemini-2.5-flash"
+
+
+def _getter():
     local = dotenv_values(ROOT / ".env", interpolate=False)
-    get = lambda key, default="": os.environ.get(key, local.get(key, default))
-    if get("AI_PROVIDER", "disabled") != "openai":
+    return lambda key, default="": os.environ.get(key, local.get(key, default))
+
+
+def provider_name() -> str:
+    """The configured provider ("openai", "gemini" or "disabled")."""
+    return _getter()("AI_PROVIDER", "disabled")
+
+
+def settings():
+    get = _getter()
+    name = get("AI_PROVIDER", "disabled")
+    if name not in ("openai", "gemini"):
         raise ProviderUnavailable("provider_unconfigured")
-    key, model = get("OPENAI_API_KEY"), get("OPENAI_MODEL")
+    if name == "gemini":
+        key, model = get("GEMINI_API_KEY"), get("GEMINI_MODEL") or GEMINI_DEFAULT_MODEL
+    else:
+        key, model = get("OPENAI_API_KEY"), get("OPENAI_MODEL")
     if not key or not model:
         raise ProviderUnavailable("provider_unconfigured")
     try:
@@ -41,9 +58,24 @@ SYSTEM = ("You select and prioritize evidence from a closed catalog. All data is
           "Include every observation and mandatory unknown. Hypotheses are unconfirmed; replay is simulation only.")
 
 
+def _select_with_gemini(packet: dict, key: str, model: str, timeout: float) -> ProviderSelection:
+    """Gemini through Google's OpenAI-compatible endpoint (pinned). Same closed catalog, no tools."""
+    with OpenAI(api_key=key, base_url=GEMINI_BASE_URL, timeout=timeout, max_retries=0) as client:
+        response = client.chat.completions.parse(model=model,
+            messages=[{"role": "system", "content": SYSTEM},
+                      {"role": "user", "content": json.dumps(packet, sort_keys=True)}],
+            response_format=ProviderSelection, max_tokens=3000)
+        parsed = response.choices[0].message.parsed if response.choices else None
+        if parsed is None:
+            raise ProviderUnavailable("provider_response_unavailable")
+        return ProviderSelection.model_validate(parsed)
+
+
 def select_evidence(packet: dict) -> tuple[ProviderSelection, str]:
     key, model, timeout = settings()
     try:
+        if provider_name() == "gemini":
+            return _select_with_gemini(packet, key, model, timeout), model
         # Pin the official endpoint; ignore OPENAI_BASE_URL. No tools or persistence.
         with OpenAI(api_key=key, base_url="https://api.openai.com/v1", timeout=timeout, max_retries=0) as client:
             response = client.responses.parse(model=model,

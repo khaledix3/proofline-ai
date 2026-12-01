@@ -322,3 +322,37 @@ def test_invalid_provider_configuration_fails_closed(monkeypatch, model, timeout
     with pytest.raises(provider.ProviderUnavailable) as error:
         provider.settings()
     assert error.value.reason == 'provider_configuration_invalid'
+
+
+def test_gemini_adapter_uses_pinned_endpoint_and_closed_catalog(db_engine, monkeypatch):
+    _, incident_id = prepare(db_engine)
+    monkeypatch.setenv('AI_PROVIDER', 'gemini')
+    monkeypatch.setenv('GEMINI_API_KEY', 'dummy-gemini-key')
+    monkeypatch.delenv('GEMINI_MODEL', raising=False)
+    captures = {}
+    class FakeClient:
+        def __init__(self, **kwargs):
+            captures['client'] = kwargs
+            self.chat = SimpleNamespace(completions=self)
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            captures['closed'] = True
+        def parse(self, **kwargs):
+            captures['request'] = kwargs
+            packet = json.loads(kwargs['messages'][1]['content'])
+            message = SimpleNamespace(parsed=selection(packet))
+            return SimpleNamespace(choices=[SimpleNamespace(message=message)])
+    monkeypatch.setattr(provider, 'OpenAI', FakeClient)
+    result = call(db_engine, incident_id, use_llm=True)
+    assert result['generation']['llm_generated']
+    assert result['generation']['provider'] == 'gemini'
+    assert result['generation']['model'] == 'gemini-2.5-flash'
+    assert captures['client']['base_url'] == provider.GEMINI_BASE_URL
+    assert captures['client']['max_retries'] == 0
+    assert 'tools' not in captures['request']
+    assert captures['request']['response_format'] is ProviderSelection
+    packet_text = captures['request']['messages'][1]['content']
+    assert 'DEMO-002' not in packet_text and 'CUST-02' not in packet_text
+    assert 'dummy-gemini-key' not in packet_text
+    assert captures['closed']
