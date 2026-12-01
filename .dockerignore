@@ -1,0 +1,9 @@
+**/node_modules
+**/__pycache__
+frontend/dist
+frontend/e2e-results
+.git
+.env
+.env.test
+.venv
+work/

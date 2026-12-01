@@ -1,0 +1,29 @@
+# Run everything with one command:  docker compose up --build
+# Then open http://localhost:8000
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: proofline
+      POSTGRES_PASSWORD: proofline
+      POSTGRES_DB: proofline
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U proofline"]
+      interval: 3s
+      retries: 20
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://proofline:proofline@db:5432/proofline
+      # Optional AI assistant (free key: https://aistudio.google.com/apikey)
+      AI_PROVIDER: ${AI_PROVIDER:-disabled}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  pgdata:
