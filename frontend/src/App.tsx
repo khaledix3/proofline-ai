@@ -5,6 +5,7 @@ import { ReliabilityLab } from "./components/ReliabilityLab";
 import { SourceFilter } from "./components/SourceFilter";
 import { PageHelp } from "./components/PageHelp";
 import { Anomalies } from "./components/Anomalies";
+import { AssistantChat } from "./components/AssistantChat";
 import { useResource } from "./hooks";
 import { getLanguage, setLanguage, tr, type Language } from "./i18n";
 import { Layout } from "./layout/Layout";
@@ -113,6 +114,7 @@ export default function App() {
           }}
         />
       )}
+      <AssistantChat view={view} />
     </Layout>
   );
 }

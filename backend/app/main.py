@@ -30,3 +30,6 @@ app.include_router(analytics_router)
 
 from app.lab.routes import router as lab_router
 app.include_router(lab_router)
+
+from app.assistant.routes import router as assistant_router
+app.include_router(assistant_router)
