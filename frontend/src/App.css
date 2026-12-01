@@ -1885,3 +1885,15 @@ input[placeholder*="audit"],
     display: none;
   }
 }
+@media (max-width: 820px) {
+  .filters.toolbar {
+    flex-direction: column;
+  }
+  .filters.toolbar .field {
+    width: 100%;
+    flex: none;
+  }
+  .filters.toolbar select {
+    width: 100%;
+  }
+}

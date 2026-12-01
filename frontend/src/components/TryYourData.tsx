@@ -21,7 +21,7 @@ const COLUMNS: [string, string, string, string][] = [
 
 function FileGuide() {
   return (
-    <details className="try-guide" open>
+    <details className="try-guide">
       <summary>{tr("What file can I upload?")}</summary>
       <ul>
         <li>{tr("A CSV file (in Excel: File → Save As → CSV). Up to 2,000 orders.")}</li>
