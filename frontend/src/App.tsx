@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { decodeHealth, decodeRuns } from "./api";
 import { HealthCenter } from "./components/HealthCenter";
 import { ReliabilityLab } from "./components/ReliabilityLab";
@@ -25,6 +25,22 @@ export default function App() {
     decodeRuns,
     revision,
   );
+  // Refresh data automatically: every 30 seconds while the tab is visible,
+  // and immediately when the user comes back to the tab.
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible")
+        setRevision((current) => current + 1);
+    };
+    const timer = window.setInterval(refresh, 30_000);
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("focus", refresh);
+    };
+  }, []);
   const inspect = (id: string) => {
     setRunId(id);
     setSourceKind("");
@@ -45,7 +61,6 @@ export default function App() {
         setRevision((current) => current + 1);
       }}
       connection={health.data ? "ok" : health.error ? "error" : "pending"}
-      onRefresh={() => setRevision((current) => current + 1)}
     >
       {health.error && (
         <Notice error>

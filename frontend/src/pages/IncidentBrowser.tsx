@@ -110,7 +110,7 @@ export function IncidentBrowser({
       </section>
       {selected ? (
         <Workspace
-          key={`${selected.id}:${revision}:${startTab}`}
+          key={`${selected.id}:${startTab}`}
           incident={selected}
           startTab={startTab}
         />

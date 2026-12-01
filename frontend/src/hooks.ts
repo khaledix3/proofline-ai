@@ -37,7 +37,11 @@ export function useResource<T>(
       controller.abort();
     };
   }, [url, decode, revision]);
-  if (state.key !== url || state.revision !== revision)
+  if (state.key !== url)
     return { data: null, error: null, loading: Boolean(url) };
+  // Same request, newer revision (background refresh): keep showing the
+  // previous result until the new one arrives, so the screen never flickers.
+  if (state.revision !== revision)
+    return { data: state.data, error: state.error, loading: false };
   return state;
 }

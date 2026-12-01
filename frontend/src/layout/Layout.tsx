@@ -23,7 +23,6 @@ export function Layout({
   language,
   onLanguage,
   connection,
-  onRefresh,
   children,
 }: {
   view: View;
@@ -31,7 +30,6 @@ export function Layout({
   language: Language;
   onLanguage: (value: Language) => void;
   connection: "ok" | "error" | "pending";
-  onRefresh: () => void;
   children: ReactNode;
 }) {
   const [theme, updateTheme] = useState<Theme>(getTheme());
@@ -126,14 +124,6 @@ export function Layout({
               }}
             >
               {theme === "dark" ? "☀" : "☾"}
-            </button>
-            <button
-              className="icon-button"
-              aria-label={tr("Refresh backend data")}
-              title={tr("Refresh")}
-              onClick={onRefresh}
-            >
-              <Icon name="refresh" />
             </button>
           </div>
         </header>
