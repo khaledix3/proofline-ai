@@ -88,7 +88,7 @@ def test_configured_provider_can_select_only_verified_facts(db_engine, monkeypat
     assert set(row['id'] for row in result['confirmed_observations']) == catalog_ids
 
 
-@pytest.mark.parametrize('attack', ['invented_reference', 'unsupported_claim', 'wrong_support', 'hide_unknowns', 'free_text', 'generated_sql', 'confirmed_hypothesis'])
+@pytest.mark.parametrize('attack', ['invented_reference', 'unsupported_claim', 'wrong_support', 'free_text', 'generated_sql', 'confirmed_hypothesis'])
 def test_hallucinations_and_unsupported_assertions_are_rejected(db_engine, monkeypatch, attack):
     _, incident_id = prepare(db_engine)
     def fake(packet):
@@ -356,3 +356,41 @@ def test_gemini_adapter_uses_pinned_endpoint_and_closed_catalog(db_engine, monke
     assert 'DEMO-002' not in packet_text and 'CUST-02' not in packet_text
     assert 'dummy-gemini-key' not in packet_text
     assert captures['closed']
+
+
+def test_omitted_unknowns_are_added_back_never_hidden(db_engine, monkeypatch):
+    _, incident_id = prepare(db_engine)
+    def fake(packet):
+        value = selection(packet).model_dump()
+        value['unknown_codes'] = []
+        value['summary_fact_ids'] = []
+        value['observation_fact_ids'] = value['observation_fact_ids'][:1]
+        return value, 'mock-model'
+    monkeypatch.setattr(provider, 'select_evidence', fake)
+    result = call(db_engine, incident_id, use_llm=True)
+    assert result['generation']['llm_generated']
+    baseline = call(db_engine, incident_id, use_llm=False)
+    assert len(result['unknowns']) == len(baseline['unknowns'])
+    assert {o['id'] for o in result['confirmed_observations']} == {o['id'] for o in baseline['confirmed_observations']}
+
+
+def test_gemini_json_with_code_fence_and_extra_keys_is_accepted(db_engine, monkeypatch):
+    _, incident_id = prepare(db_engine)
+    monkeypatch.setenv('AI_PROVIDER', 'gemini')
+    monkeypatch.setenv('GEMINI_API_KEY', 'dummy-gemini-key')
+    class FakeClient:
+        def __init__(self, **kwargs):
+            self.chat = SimpleNamespace(completions=self)
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            pass
+        def create(self, **kwargs):
+            packet = json.loads(kwargs['messages'][1]['content'])
+            data = json.loads(selection(packet).model_dump_json())
+            data['extra'] = 'ignored'
+            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content='```json\n' + json.dumps(data) + '\n```'))])
+    monkeypatch.setattr(provider, 'OpenAI', FakeClient)
+    result = call(db_engine, incident_id, use_llm=True)
+    assert result['generation']['llm_generated']
+    assert 'ignored' not in canonical_json(result)
