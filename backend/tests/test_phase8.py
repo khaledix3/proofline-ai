@@ -175,7 +175,7 @@ def test_lab_downgrade_refuses_audit_loss(db_engine,subset):
     with db_engine.connect() as c:
         with pytest.raises(RuntimeError,match='lab audit'): command.downgrade(migration_config(c),'0006_reporting_collision_stage')
     assert snapshot(db_engine)==before
-    with db_engine.connect() as c: assert MigrationContext.configure(c).get_current_revision()=='0007_reliability_lab'
+    with db_engine.connect() as c: assert MigrationContext.configure(c).get_current_revision()=='0008_visitor_uploads'
 
 
 def test_api_scope_validation_and_audit_retrieval(db_engine,subset):

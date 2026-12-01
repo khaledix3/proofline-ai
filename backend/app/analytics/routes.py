@@ -6,6 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.database import get_session
 from app.analytics.health import data_health,compare_runs,AnalyticsError
 from app.analytics.impact import business_impact
+from app.analytics.anomalies import run_anomalies
 router=APIRouter(tags=["analytics"])
 
 def invoke(function,*args,**kwargs):
@@ -17,6 +18,10 @@ def invoke(function,*args,**kwargs):
 def health(source_kind:Literal["local_demo","uci_real","uci_controlled"]|None=None,
            limit:int=Query(20,ge=1,le=100),offset:int=Query(0,ge=0),session:Session=Depends(get_session)):
     return invoke(data_health,session,source_kind,limit,offset)
+
+@router.get("/data-health/anomalies")
+def anomalies(source_kind:Literal["local_demo","uci_real","uci_controlled"]|None=None,session:Session=Depends(get_session)):
+    return invoke(run_anomalies,session,source_kind)
 
 @router.get("/data-health/compare")
 def compare(run_id:UUID,against_run_id:UUID,session:Session=Depends(get_session)):

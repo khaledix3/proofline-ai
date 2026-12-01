@@ -1,0 +1,104 @@
+import { useState } from "react";
+import { tr } from "../i18n";
+
+const KEY = "proofline-intro-hidden";
+const hiddenAtStart = () => {
+  try {
+    return localStorage.getItem(KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
+/** Short, plain-language intro: what ProofLine is and where its data comes from. */
+export function Intro() {
+  const [hidden, setHidden] = useState(hiddenAtStart);
+  const toggle = (value: boolean) => {
+    setHidden(value);
+    try {
+      localStorage.setItem(KEY, value ? "1" : "0");
+    } catch {
+      /* Storage may be unavailable. */
+    }
+  };
+  if (hidden)
+    return (
+      <button className="intro-show" onClick={() => toggle(false)}>
+        {tr("What is ProofLine?")}
+      </button>
+    );
+  return (
+    <section className="intro" aria-label={tr("What is ProofLine?")}>
+      <button
+        className="intro-close"
+        aria-label={tr("Hide intro")}
+        onClick={() => toggle(true)}
+      >
+        ×
+      </button>
+      <h2>{tr("ProofLine checks business data for hidden mistakes")}</h2>
+      <p className="intro-lead">
+        {tr(
+          "Orders can get lost, counted twice, or arrive late, and nobody notices. ProofLine finds these mistakes and explains them in plain words.",
+        )}
+      </p>
+      <ol className="intro-steps">
+        <li>
+          <b>1</b>
+          {tr("Pick a problem from the list")}
+        </li>
+        <li>
+          <b>2</b>
+          {tr("Read what happened in simple words")}
+        </li>
+        <li>
+          <b>3</b>
+          {tr("Try a safe fix (your real data is never touched)")}
+        </li>
+      </ol>
+      <h3>{tr("Where does the data come from?")}</h3>
+      <div className="intro-sources">
+        <article>
+          <span className="intro-tag real">{tr("Real data")}</span>
+          <p>
+            {tr(
+              "Real sales from an online gift shop in the UK (2010–2011). It's a free public dataset.",
+            )}
+          </p>
+          <p className="intro-stats">
+            {tr("1,000 orders checked:")} <strong>743</strong> {tr("OK")} ·{" "}
+            <strong>257</strong> {tr("with a problem")}
+          </p>
+          <p className="intro-note">
+            {tr(
+              "Most problems: no customer number (236) or cancelled orders (21).",
+            )}
+          </p>
+          <a
+            href="https://archive.ics.uci.edu/dataset/352/online+retail"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {tr("See the original dataset")}
+          </a>
+        </article>
+        <article>
+          <span className="intro-tag test">{tr("Planted mistakes")}</span>
+          <p>
+            {tr(
+              "The same real sales, but we broke them on purpose to prove ProofLine catches every mistake.",
+            )}
+          </p>
+        </article>
+        <article>
+          <span className="intro-tag demo">{tr("Practice examples")}</span>
+          <p>
+            {tr(
+              "Small made-up examples to play with.",
+            )}
+          </p>
+        </article>
+      </div>
+    </section>
+  );
+}

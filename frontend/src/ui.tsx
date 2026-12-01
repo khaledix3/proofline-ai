@@ -11,6 +11,17 @@ export function Icon({ name, size = 18 }: { name: string; size?: number }) {
         <rect x="15" y="15" width="6" height="6" rx="1" />
       </>
     ),
+    runs: (
+      <>
+        <path d="M8 6h13M8 12h13M8 18h13" />
+        <path d="M3 6h.01M3 12h.01M3 18h.01" />
+      </>
+    ),
+    health: (
+      <>
+        <path d="M3 12h4l3-8 4 16 3-8h4" />
+      </>
+    ),
     incident: (
       <>
         <path d="m12 3 10 18H2L12 3Z" />

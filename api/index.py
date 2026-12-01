@@ -69,3 +69,10 @@ async def ensure_ready(request, call_next):
 
 
 app.mount("/api", backend)
+
+# Docker / self-hosting: also serve the built dashboard from the same origin.
+_dist = ROOT / "frontend" / "dist"
+if os.getenv("SERVE_FRONTEND") == "1" and _dist.is_dir():
+    from fastapi.staticfiles import StaticFiles  # noqa: E402
+
+    app.mount("/", StaticFiles(directory=str(_dist), html=True), name="dashboard")

@@ -1,7 +1,7 @@
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict
 from app.investigation.service import investigate
 from app.replay.errors import ReplayRejected
@@ -27,8 +27,9 @@ def list_incidents(source_kind: Literal["local_demo", "uci_real", "uci_controlle
                    incident_type: Literal["DUPLICATE_RECORDS", "MISSING_RECORDS", "SCHEMA_DRIFT", "LATE_ARRIVING_DATA"] | None = None,
                    limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0),
                    sort: Literal["oldest", "newest"] = "oldest",
-                   session: Session = Depends(get_session)):
-    query = select(Incident)
+                   request: Request = None, session: Session = Depends(get_session)):
+    from app.uploads import hidden_upload_runs, visitor_token
+    query = select(Incident).where(~Incident.run_id.in_(hidden_upload_runs(visitor_token(request) if request else None)))
     if source_kind is not None:
         predicate = ~Incident.run_id.in_(select(DatasetImport.run_id)) if source_kind == "local_demo" else Incident.run_id.in_(select(DatasetImport.run_id).where(DatasetImport.source_kind == source_kind))
         query = query.where(predicate)

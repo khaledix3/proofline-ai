@@ -1,0 +1,52 @@
+name: Backend CI
+on:
+  push:
+    paths: ["backend/**", "api/**", "benchmarks/**", "Dockerfile", "docker-compose.yml", "alembic.ini", "pytest.ini", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["backend/**", "api/**", "benchmarks/**", "Dockerfile", "docker-compose.yml", "alembic.ini", "pytest.ini", ".github/workflows/backend.yml"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: proofline
+          POSTGRES_PASSWORD: proofline
+          POSTGRES_DB: proofline_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U proofline" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://proofline:proofline@localhost:5432/proofline_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements-lock.txt
+      - run: pip install -r backend/requirements-lock.txt
+      - run: pytest -q
+      - name: Speed benchmark (10k and 100k orders)
+        env:
+          DATABASE_URL: postgresql+psycopg://proofline:proofline@localhost:5432/proofline_test
+        run: |
+          alembic upgrade head
+          python benchmarks/pipeline_speed.py 10000
+          python benchmarks/pipeline_speed.py 100000
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start with docker compose
+        run: docker compose up --build -d
+      - name: Smoke test the running app
+        run: |
+          for i in $(seq 1 60); do curl -fs http://localhost:8000/api/health && break; sleep 2; done
+          curl -fs http://localhost:8000/ | grep -q 'id="root"'
+          curl -fs "http://localhost:8000/api/pipeline-runs?limit=5" | grep -q '"items"'
+          echo "Docker app is up"
+      - if: always()
+        run: docker compose logs app | tail -50
