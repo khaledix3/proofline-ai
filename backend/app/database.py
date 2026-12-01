@@ -10,7 +10,7 @@ from app.config import ConfigurationError, database_url
 @lru_cache(maxsize=1)
 def get_engine():
     # Lazy: /health remains available without database credentials.
-    return create_engine(database_url(), pool_pre_ping=True, connect_args={"connect_timeout": 5})
+    return create_engine(database_url(), pool_pre_ping=True, connect_args={"connect_timeout": 15})
 
 
 def get_session():

@@ -123,7 +123,35 @@ export const decodeHealth = (value: unknown) =>
     object(value) && value.status === "ok" && value.service === "proofline-ai",
   );
 
+// Tests run without waiting; real visitors wait 1.5 s, 3 s, then 6 s.
+const RETRY_BASE_MS = import.meta.env.MODE === "test" ? 0 : 1500;
+const wait = (ms: number, signal?: AbortSignal | null) =>
+  new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    signal?.addEventListener("abort", () => { clearTimeout(timer); resolve(); }, { once: true });
+  });
+
+/** Reads (GET) retry while the free-tier server wakes up, so nobody has to press refresh. */
 export async function request<T>(
+  path: string,
+  decode: (value: unknown) => T,
+  options: RequestInit = {},
+): Promise<T> {
+  const retries = !options.method || options.method === "GET" ? 3 : 0;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await requestOnce(path, decode, options);
+    } catch (error) {
+      const status = (error as { status?: number }).status;
+      const temporary = status === undefined || status >= 500;
+      if (attempt >= retries || !temporary || options.signal?.aborted) throw error;
+      await wait(RETRY_BASE_MS * 2 ** attempt, options.signal);
+      if (options.signal?.aborted) throw error;
+    }
+  }
+}
+
+async function requestOnce<T>(
   path: string,
   decode: (value: unknown) => T,
   options: RequestInit = {},
@@ -152,9 +180,13 @@ export async function request<T>(
           : object(detail) && typeof detail.message === "string"
             ? detail.message
             : `Request failed (HTTP ${response.status}).`;
-      throw new Error(message);
+      throw Object.assign(new Error(message), { status: response.status });
     }
-    return decode(body);
+    try {
+      return decode(body);
+    } catch (error) {
+      throw Object.assign(error as Error, { status: 400 }); // A bad shape is not temporary.
+    }
   } catch (error) {
     if (controller.signal.aborted && !options.signal?.aborted)
       throw new Error(
