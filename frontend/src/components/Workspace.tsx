@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { setOpenIncident } from "../assistantContext";
 import { decodeLineage } from "../api";
 import { date, human, labels, short } from "../format";
 import { useResource } from "../hooks";
@@ -35,6 +36,10 @@ export function Workspace({
   startTab: Tab;
 }) {
   const [tab, setTab] = useState<Tab>(startTab);
+  useEffect(() => {
+    setOpenIncident(incident.id);
+    return () => setOpenIncident(null);
+  }, [incident.id]);
   const [wholeRun, setWholeRun] = useState(false);
   const replayRef = useRef<HTMLDivElement>(null);
   const trace = useResource(`/incidents/${incident.id}/lineage`, decodeLineage);

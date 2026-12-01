@@ -41,6 +41,27 @@ def validate_selection(selection, catalog) -> ProviderSelection:
     return value
 
 
+def repair_selection(selection, catalog):
+    """Add mandatory items a model left out; never remove or trust anything.
+
+    Models often omit "the obvious" (the incident fact, every observation, every
+    unknown). Those are added back so they are always shown. Anything invented
+    or unsupported is left in place, so validate_selection still rejects it."""
+    try:
+        value = ProviderSelection.model_validate(selection)
+    except Exception:
+        return selection  # Let validate_selection reject the malformed structure.
+    summary = list(value.summary_fact_ids)
+    if "I" not in summary:
+        summary = ["I"] + summary
+    observations = list(value.observation_fact_ids)
+    observations += [key for key in catalog.facts if key not in observations]
+    unknowns = list(value.unknown_codes)
+    unknowns += [code for code in catalog.unknowns if code not in unknowns]
+    return value.model_copy(update={"summary_fact_ids": summary[:5] if "I" in summary[:5] else ["I"] + summary[:4],
+                                    "observation_fact_ids": observations, "unknown_codes": unknowns})
+
+
 def investigate(session: Session, incident_id: str, *, use_llm: bool = False) -> dict | None:
     trace = incident_lineage(session, incident_id)
     if trace is None:
@@ -54,7 +75,7 @@ def investigate(session: Session, incident_id: str, *, use_llm: bool = False) ->
     if use_llm:
         try:
             proposed, model = provider.select_evidence(catalog.packet())
-            selection = validate_selection(proposed, catalog)
+            selection = validate_selection(repair_selection(proposed, catalog), catalog)
             generation.update(mode="llm_assisted_validated", llm_generated=True, reason=None, provider=provider.provider_name(), model=model,
                               method="LLM selected/prioritized verified catalog facts and allowed hypotheses; all text is server-rendered.")
         except ProviderUnavailable as error:

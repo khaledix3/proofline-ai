@@ -514,5 +514,20 @@
   "Usually about": "بالعادة حوالي",
   "Much fewer than normal.": "أقل بكثير من الطبيعي.",
   "Much more than normal.": "أكثر بكثير من الطبيعي.",
-  "of orders were rejected": "من الطلبات انرفضت"
+  "of orders were rejected": "من الطلبات انرفضت",
+  "Help me": "ساعدني",
+  "ProofLine helper": "مساعد ProofLine",
+  "Close": "إغلاق",
+  "Hi! Ask me anything about this website or the problem you're looking at.": "أهلاً! اسألني أي إشي عن الموقع أو عن المشكلة اللي قدامك.",
+  "What is this website?": "شو هاد الموقع؟",
+  "Explain the open problem simply": "اشرحلي المشكلة المفتوحة ببساطة",
+  "How do I check my own file?": "كيف أفحص ملفي؟",
+  "What does this page do?": "شو بتعمل هاي الصفحة؟",
+  "Thinking…": "عم بفكّر…",
+  "Type your question…": "اكتب سؤالك…",
+  "Your question": "سؤالك",
+  "Send": "إرسال",
+  "AI can make mistakes. Your chat is not saved.": "الذكاء الاصطناعي ممكن يغلط. المحادثة ما بتنحفظ.",
+  "You're sending messages too fast. Wait a few minutes and try again.": "بعتت رسائل كثير بسرعة. استنى كم دقيقة وجرّب.",
+  "Something went wrong. Try again.": "صار خطأ. جرّب كمان مرة."
 }

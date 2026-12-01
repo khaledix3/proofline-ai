@@ -75,7 +75,21 @@ def _select_with_gemini(packet: dict, key: str, model: str, timeout: float) -> P
         if not text:
             raise ProviderUnavailable("provider_response_unavailable")
         text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
-        return ProviderSelection.model_validate(json.loads(text))
+        data = json.loads(text)
+        if not isinstance(data, dict):
+            raise ProviderUnavailable("provider_response_rejected")
+        # Keep only the expected fields with the expected shapes; drop anything else.
+        strings = lambda v: [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
+        def choices(v):
+            return [{"code": c["code"], "evidence_ids": strings(c.get("evidence_ids"))}
+                    for c in (v if isinstance(v, list) else [])
+                    if isinstance(c, dict) and isinstance(c.get("code"), str)]
+        return ProviderSelection.model_validate({
+            "summary_fact_ids": strings(data.get("summary_fact_ids")),
+            "observation_fact_ids": strings(data.get("observation_fact_ids")),
+            "hypotheses": choices(data.get("hypotheses")),
+            "unknown_codes": strings(data.get("unknown_codes")),
+            "diagnostic_actions": choices(data.get("diagnostic_actions"))})
 
 
 def select_evidence(packet: dict) -> tuple[ProviderSelection, str]:
