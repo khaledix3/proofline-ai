@@ -101,3 +101,9 @@
   font-size: 11px;
   color: var(--color-muted);
 }
+/* Class built as `from-${role}` in AssistantChat.tsx. */
+.assistant-msg.from-user {
+  align-self: flex-end;
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
