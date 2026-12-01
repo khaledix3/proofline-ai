@@ -6,6 +6,19 @@
 
 > Built with Python, FastAPI, PostgreSQL, SQLAlchemy/Alembic, React and TypeScript.
 
+### In 30 seconds
+
+Companies move order data from system to system. Along the way, orders can get **lost**, **counted twice**, **arrive late**, or the file **changes shape**, and usually nobody notices until a report is wrong. ProofLine re-checks every step independently, shows exactly which record broke and where, explains it in plain words, and lets you test a fix on a copy without touching the real data. **Try it: open the demo and press “Try with an example”.**
+
+### What I built (for engineers)
+
+- **4 detectors** (duplicates, missing records, schema drift, late arrival) that recompute expected state from raw input and compare it with what each stage persisted, so a disagreement is evidence, not a guess.
+- **Record-level lineage** across raw → validated → clean/rejected → reporting, with every finding linked to source rows.
+- **Data contracts** (versioned schemas) and **database-level invariants** (e.g. `source = accepted + rejected` enforced by a check constraint).
+- **Safe replay**: fixes run on in-memory copies, verified before/after, with tamper-evident (SHA-256) audit records.
+- **Reliability Lab**: injects known faults and scores the detectors with precision / recall / F1.
+- **Public upload** with per-visitor privacy (24 h) and rate limits; **444 backend tests**, frontend unit tests and Playwright end-to-end tests in CI.
+
 ![ProofLine home: plain-language intro, try-your-own-data, and problems explained in simple words](docs/screenshots/home-dark.jpg)
 
 | Try it with your own CSV | Mobile (light mode) |
