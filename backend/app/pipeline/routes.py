@@ -1,7 +1,7 @@
 from uuid import UUID
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select, func
 from app.models import PipelineRun, DatasetImport
@@ -12,6 +12,7 @@ from app.database import get_session
 from app.lineage.service import run_lineage
 from app.pipeline.scenarios import Scenario, run_fault_scenario
 from app.pipeline.ingestion import COLUMNS
+from app.uploads import check_rate_limit, client_key, hidden_upload_runs, record_upload, visitor_token
 from app.pipeline.service import PipelineProcessingError, execute_pipeline, get_run_result, run_local_sample
 
 router = APIRouter(prefix="/pipeline-runs", tags=["local pipeline"])
@@ -20,10 +21,11 @@ router = APIRouter(prefix="/pipeline-runs", tags=["local pipeline"])
 @router.get("")
 def list_pipeline_runs(source_kind: Literal["local_demo", "uci_real", "uci_controlled"] | None = None, status: Literal["running", "completed", "failed"] | None = None,
                        limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0),
-                       session: Session = Depends(get_session)):
+                       request: Request = None, session: Session = Depends(get_session)):
     from app.datasets.service import get_source_summary
-    query = select(PipelineRun)
-    count = select(func.count()).select_from(PipelineRun)
+    hidden = ~PipelineRun.id.in_(hidden_upload_runs(visitor_token(request) if request else None))
+    query = select(PipelineRun).where(hidden)
+    count = select(func.count()).select_from(PipelineRun).where(hidden)
     if source_kind is not None:
         predicate = ~PipelineRun.id.in_(select(DatasetImport.run_id)) if source_kind == "local_demo" else PipelineRun.id.in_(select(DatasetImport.run_id).where(DatasetImport.source_kind == source_kind))
         query, count = query.where(predicate), count.where(predicate)
@@ -61,7 +63,7 @@ class UploadRequest(BaseModel):
 
 
 @router.post("/upload", status_code=201)
-def upload_csv(body: UploadRequest, session: Session = Depends(get_session)):
+def upload_csv(body: UploadRequest, request: Request, session: Session = Depends(get_session)):
     """Run the pipeline on a small CSV the visitor provides (try-it-yourself)."""
     text = body.csv.lstrip("\ufeff").replace("\r\n", "\n")
     lines = [line for line in text.split("\n") if line.strip()]
@@ -72,9 +74,15 @@ def upload_csv(body: UploadRequest, session: Session = Depends(get_session)):
         raise HTTPException(422, detail={"error": "NO_ROWS"})
     if len(lines) - 1 > MAX_UPLOAD_ROWS:
         raise HTTPException(422, detail={"error": "TOO_MANY_ROWS", "limit": MAX_UPLOAD_ROWS})
+    token = visitor_token(request)
+    if token is None:
+        raise HTTPException(422, detail={"error": "MISSING_VISITOR_TOKEN"})
+    client = client_key(request)
+    check_rate_limit(session, token, client)
     name = "upload: " + "".join(ch for ch in body.name if ch.isprintable())[:80]
     try:
         run_id = execute_pipeline(session, "\n".join(lines) + "\n", name)
+        record_upload(session, run_id, token, client)
         return get_run_result(session, run_id)
     except PipelineProcessingError as exc:
         raise HTTPException(500, detail={"error": "PROCESSING_FAILED", "run_id": exc.run_id}) from None

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { tr } from "../i18n";
+import { visitorToken } from "../visitor";
 
 const TEMPLATE = `order_id,customer_id,quantity,unit_price,order_date
 ORD-001,CUST-01,2,12.50,2026-01-01
@@ -59,10 +60,42 @@ function FileGuide() {
   );
 }
 
-type Result = { id: string; counts: Record<string, number> };
+type Rejected = { row: number; orderId: string; reason: string };
+type Result = { id: string; counts: Record<string, number>; rejected: Rejected[] };
+
+const reasonText: Record<string, string> = {
+  DUPLICATE_ORDER_ID: "Same order number appears twice. Only the first one is kept.",
+  INVALID_ORDER_ID: "Order number is empty or has characters that are not allowed.",
+  INVALID_CUSTOMER_ID: "Customer number is missing or has characters that are not allowed.",
+  INVALID_QUANTITY: "Quantity must be a whole number of 1 or more.",
+  INVALID_UNIT_PRICE: "Price must be a number of 0 or more, with up to 2 decimals.",
+  INVALID_ORDER_DATE: "Date is not a real date in YYYY-MM-DD format.",
+  INVALID_COLUMNS: "This line has the wrong number of values.",
+};
+
+function parseResult(record: Record<string, unknown>): Result {
+  const raw = Array.isArray(record.raw_orders) ? (record.raw_orders as Record<string, unknown>[]) : [];
+  const byId = new Map(raw.map((row) => [row.id, row]));
+  const rejected = (Array.isArray(record.rejected_orders) ? (record.rejected_orders as Record<string, unknown>[]) : [])
+    .map((item) => {
+      const source = byId.get(item.raw_order_id);
+      const data = (source?.data ?? {}) as Record<string, unknown>;
+      return {
+        row: typeof source?.row_number === "number" ? source.row_number : 0,
+        orderId: typeof data.order_id === "string" ? data.order_id : "—",
+        reason: typeof item.reason_code === "string" ? item.reason_code : "",
+      };
+    })
+    .sort((a, b) => a.row - b.row);
+  return { id: record.id as string, counts: record.counts as Record<string, number>, rejected };
+}
 
 const errorText = (code: unknown) =>
-  code === "BAD_HEADER"
+  code === "RATE_LIMITED"
+    ? "You've checked 10 files in the last hour. Please wait a bit and try again."
+    : code === "DEMO_FULL"
+      ? "The demo has reached today's upload limit. Please try again tomorrow."
+      : code === "BAD_HEADER"
     ? "The first line of your file must be exactly: order_id,customer_id,quantity,unit_price,order_date. Download the example file to see the format."
     : code === "NO_ROWS"
       ? "Your file has a header but no orders under it."
@@ -100,15 +133,15 @@ export function TryYourData({ onChecked }: { onChecked: (runId: string) => void 
     URL.revokeObjectURL(url);
   };
 
-  const check = async () => {
+  const check = async (csv = text, fileName = name) => {
     setBusy(true);
     setError(null);
     setResult(null);
     try {
       const response = await fetch("/api/pipeline-runs/upload", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ csv: text, name }),
+        headers: { "Content-Type": "application/json", "X-Visitor-Token": visitorToken() },
+        body: JSON.stringify({ csv, name: fileName }),
       });
       const body: unknown = await response.json().catch(() => null);
       const record = body as Record<string, unknown> | null;
@@ -121,7 +154,7 @@ export function TryYourData({ onChecked }: { onChecked: (runId: string) => void 
         setError(tr(errorText(null)));
         return;
       }
-      setResult({ id: record.id, counts: record.counts as Record<string, number> });
+      setResult(parseResult(record));
     } catch {
       setError(tr(errorText(null)));
     } finally {
@@ -140,7 +173,20 @@ export function TryYourData({ onChecked }: { onChecked: (runId: string) => void 
             )}
           </p>
         </div>
-        <button onClick={downloadTemplate}>{tr("Download example file")}</button>
+        <div className="try-quick">
+          <button
+            className="primary"
+            disabled={busy}
+            onClick={() => {
+              setText(TEMPLATE);
+              setName("proofline-example.csv");
+              void check(TEMPLATE, "proofline-example.csv");
+            }}
+          >
+            {tr("Try with an example")}
+          </button>
+          <button onClick={downloadTemplate}>{tr("Download example file")}</button>
+        </div>
       </div>
       <FileGuide />
       <div
@@ -175,12 +221,12 @@ export function TryYourData({ onChecked }: { onChecked: (runId: string) => void 
         }}
       />
       <div className="try-actions">
-        <button className="primary" disabled={!text.trim() || busy} onClick={check}>
+        <button className="primary" disabled={!text.trim() || busy} onClick={() => void check()}>
           {busy ? tr("Checking…") : tr("Check my data")}
         </button>
         <small>
           {tr(
-            "This is a public demo: anyone can see what you upload. Don't upload real names, emails or private data.",
+            "Only you can see what you upload, and it disappears from your view after 24 hours. Still, don't upload real names, emails or private data.",
           )}
         </small>
       </div>
@@ -200,6 +246,33 @@ export function TryYourData({ onChecked }: { onChecked: (runId: string) => void 
           <button className="primary" onClick={() => onChecked(result.id)}>
             {tr("See the problems found")}
           </button>
+        </div>
+      )}
+      {result && result.rejected.length > 0 && (
+        <div className="try-rejected">
+          <h3>{tr("Rejected lines and why")}</h3>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>{tr("Line")}</th>
+                  <th>{tr("Order")}</th>
+                  <th>{tr("Why it was rejected")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {result.rejected.map((item) => (
+                  <tr key={`${item.row}:${item.orderId}`}>
+                    <td>{item.row + 1}</td>
+                    <td>
+                      <code dir="ltr">{item.orderId}</code>
+                    </td>
+                    <td>{tr(reasonText[item.reason] ?? item.reason)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </section>

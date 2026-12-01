@@ -288,18 +288,34 @@ def test_api_upload_csv(db_engine):
         with Session(db_engine) as session:
             yield session
     app.dependency_overrides[get_session] = test_session
+    mine = {'X-Visitor-Token': 'visitor-token-aaaaaaaa'}
+    other = {'X-Visitor-Token': 'visitor-token-bbbbbbbb'}
     try:
         with TestClient(app) as client:
             csv = service.SAMPLE_PATH.read_text(encoding="utf-8")
-            uploaded = client.post('/pipeline-runs/upload', json={'csv': csv, 'name': 'mine.csv'})
+            assert client.post('/pipeline-runs/upload', json={'csv': csv}).status_code == 422  # no token
+            uploaded = client.post('/pipeline-runs/upload', json={'csv': csv, 'name': 'mine.csv'}, headers=mine)
             assert uploaded.status_code == 201
             result = uploaded.json()
             assert result['counts'] == EXPECTED
             assert result['source_name'] == 'upload: mine.csv'
-            bad = client.post('/pipeline-runs/upload', json={'csv': 'a,b\n1,2\n'})
+            # Private: only the uploader sees the run and its incidents in lists.
+            ids = lambda headers: {r['id'] for r in client.get('/pipeline-runs?limit=100', headers=headers).json()['items']}
+            assert result['id'] in ids(mine)
+            assert result['id'] not in ids(other)
+            assert result['id'] not in ids({})
+            incidents = lambda headers: {i['run_id'] for i in client.get('/incidents?limit=100', headers=headers).json()['items']}
+            assert result['id'] not in incidents(other)
+            bad = client.post('/pipeline-runs/upload', json={'csv': 'a,b\n1,2\n'}, headers=mine)
             assert bad.status_code == 422
             assert bad.json()['detail']['error'] == 'BAD_HEADER'
-            empty = client.post('/pipeline-runs/upload', json={'csv': ','.join(COLUMNS) + '\n'})
+            empty = client.post('/pipeline-runs/upload', json={'csv': ','.join(COLUMNS) + '\n'}, headers=mine)
             assert empty.json()['detail']['error'] == 'NO_ROWS'
+            # Rate limit: 10 uploads per visitor per hour.
+            for _ in range(9):
+                assert client.post('/pipeline-runs/upload', json={'csv': csv}, headers=mine).status_code == 201
+            limited = client.post('/pipeline-runs/upload', json={'csv': csv}, headers=mine)
+            assert limited.status_code == 429
+            assert limited.json()['detail']['error'] == 'RATE_LIMITED'
     finally:
         app.dependency_overrides.pop(get_session, None)

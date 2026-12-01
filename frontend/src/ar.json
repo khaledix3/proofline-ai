@@ -423,5 +423,20 @@
   "Whole number from 1 to 1,000,000": "رقم صحيح من 1 لـ 1,000,000",
   "Number, 0 or more, up to 2 decimals": "رقم من 0 وطالع، لحد خانتين عشريتين",
   "Year-month-day (YYYY-MM-DD)": "سنة-شهر-يوم (YYYY-MM-DD)",
-  "A complete file looks like this:": "الملف الكامل بيكون هيك:"
+  "A complete file looks like this:": "الملف الكامل بيكون هيك:",
+  "Try with an example": "جرّب بمثال جاهز",
+  "You've checked 10 files in the last hour. Please wait a bit and try again.": "فحصت 10 ملفات بآخر ساعة. استنى شوي وجرّب كمان مرة.",
+  "The demo has reached today's upload limit. Please try again tomorrow.": "الـ demo وصل للحد اليومي للرفع. جرّب بكرة.",
+  "Only you can see what you upload, and it disappears from your view after 24 hours. Still, don't upload real names, emails or private data.": "إنت بس بتشوف اللي بترفعه، وبيختفي من عندك بعد 24 ساعة. ومع هيك، لا ترفع أسماء أو إيميلات أو بيانات خاصة.",
+  "Rejected lines and why": "السطور المرفوضة وليش",
+  "Line": "السطر",
+  "Order": "الطلب",
+  "Why it was rejected": "سبب الرفض",
+  "Same order number appears twice. Only the first one is kept.": "نفس رقم الطلب مكرر. انحفظ أول واحد بس.",
+  "Order number is empty or has characters that are not allowed.": "رقم الطلب فاضي أو فيه رموز مش مسموحة.",
+  "Customer number is missing or has characters that are not allowed.": "رقم الزبون ناقص أو فيه رموز مش مسموحة.",
+  "Quantity must be a whole number of 1 or more.": "الكمية لازم تكون رقم صحيح 1 أو أكثر.",
+  "Price must be a number of 0 or more, with up to 2 decimals.": "السعر لازم يكون رقم من 0 وطالع، لحد خانتين عشريتين.",
+  "Date is not a real date in YYYY-MM-DD format.": "التاريخ مش تاريخ حقيقي بصيغة YYYY-MM-DD.",
+  "This line has the wrong number of values.": "السطر فيه عدد قيم غلط."
 }

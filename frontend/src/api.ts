@@ -1,4 +1,5 @@
 import { translateError } from "./i18n";
+import { visitorToken } from "./visitor";
 import type {
   Audit,
   AuditSummary,
@@ -136,7 +137,11 @@ export async function request<T>(
     const response = await fetch(`/api${path}`, {
       ...options,
       signal: controller.signal,
-      headers: { "Content-Type": "application/json", ...options.headers },
+      headers: {
+        "Content-Type": "application/json",
+        "X-Visitor-Token": visitorToken(),
+        ...options.headers,
+      },
     });
     const body: unknown = await response.json().catch(() => null);
     if (!response.ok) {

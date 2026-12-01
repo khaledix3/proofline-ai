@@ -246,3 +246,12 @@ class LabEvaluation(Base):
     finished_at: Mapped[datetime] = mapped_column(UTCDateTime())
     report: Mapped[dict] = mapped_column(JSON)
     report_sha256: Mapped[str] = mapped_column(String(64))
+
+
+class VisitorUpload(Base):
+    """A run created from a visitor's uploaded CSV. Only its uploader sees it, for 24 hours."""
+    __tablename__ = "visitor_uploads"
+    run_id: Mapped[str] = mapped_column(ForeignKey("pipeline_runs.id"), primary_key=True)
+    token_hash: Mapped[str] = mapped_column(String(64), index=True)
+    client_hash: Mapped[str] = mapped_column(String(64), index=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), index=True)

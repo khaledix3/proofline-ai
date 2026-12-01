@@ -20,7 +20,9 @@ def percent(numerator, denominator):
 
 
 def scoped_runs(session, source_kind):
-    query = select(PipelineRun)
+    from app.uploads import hidden_upload_runs
+    # Data Health describes the shared demo data, never visitors' private uploads.
+    query = select(PipelineRun).where(~PipelineRun.id.in_(hidden_upload_runs(None)))
     if source_kind:
         dataset_ids = select(DatasetImport.run_id)
         if source_kind != "local_demo":
