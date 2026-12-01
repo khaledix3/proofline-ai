@@ -63,7 +63,7 @@ for (const theme of ["dark", "light"] as const) {
       await expect(page.locator(".intro h2")).toBeVisible();
       await expect(page.locator(".plain")).toBeVisible();
       await page.screenshot({
-        path: `e2e-results/shots/${info.project.name}-${theme}-${language}.png`,
+        path: `e2e-results/shots/${info.project.name}-${theme}-${language}.jpg`, type: "jpeg", quality: 60,
         fullPage: true,
       });
     });
@@ -79,5 +79,5 @@ test("one-click example shows results and rejected lines", async ({ page }, info
   const rows = page.locator(".try-rejected tbody tr");
   await expect(rows).toHaveCount(3);
   await expect(rows.first()).toContainText("Same order number appears twice");
-  await page.locator(".try").screenshot({ path: `e2e-results/shots/${info.project.name}-upload.png` });
+  await page.locator(".try").screenshot({ path: `e2e-results/shots/${info.project.name}-upload.jpg`, type: "jpeg", quality: 60 });
 });
