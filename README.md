@@ -50,6 +50,8 @@ When a pipeline breaks silently (duplicates, missing records, schema changes, la
 - **Safe Replay**: simulates recovery while keeping the original data unchanged
 - **Plain-language mode**: every problem explained as "what happened / why it matters / think of it like", technical evidence one click away
 - **Try your own data**: upload a CSV (or one-click example) and see every rejected line with a plain reason. Uploads are private to your browser for 24 h and rate-limited
+- **AI assistant (optional)**: Gemini or OpenAI picks and orders evidence from a closed catalog; every sentence must cite a real record, otherwise ProofLine falls back to a deterministic report
+- **Unusual-change alerts**: robust z-score (median/MAD) flags files with far fewer orders or far more rejections than usual
 - **Dark and light themes**, auto-refreshing data, mobile layout
 - **Bilingual dashboard**: Arabic (RTL) and English
 
@@ -70,6 +72,26 @@ CSV / dataset ──► Ingestion & validation ──► PostgreSQL (raw / clean
                                      ▼
                          FastAPI ──► React dashboard
 ```
+
+## Run with Docker (one command)
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:8000. Demo data loads on first visit.
+Optional AI assistant: `AI_PROVIDER=gemini GEMINI_API_KEY=... docker compose up --build` (free key at https://aistudio.google.com/apikey).
+
+## Speed
+
+Measured in CI on a standard GitHub runner with PostgreSQL 16 (`benchmarks/pipeline_speed.py`, full pipeline: ingest, validate, store, report and all detectors):
+
+| Orders | Time | Orders / second |
+|---:|---:|---:|
+| 10,000 | 5.3 s | ~1,900 |
+| 100,000 | 93 s | ~1,070 |
+
+Every row is stored at every stage for record-level evidence, which costs speed. Batching inserts and moving validation to a columnar engine (DuckDB/Polars) are the next steps for million-row files.
 
 ## Run locally
 
@@ -98,7 +120,8 @@ npx playwright test                         # end-to-end (needs: npm i --no-save
 
 ## Roadmap
 
-- [ ] LLM-assisted investigation (an evidence-constrained adapter exists; it currently uses a deterministic fallback)
+- [x] LLM-assisted investigation (Gemini / OpenAI, evidence-constrained, deterministic fallback)
+- [ ] Faster ingestion for million-row files (batched inserts, columnar validation)
 - [ ] Authentication and a public read-only demo
 - [ ] More incident types
 
