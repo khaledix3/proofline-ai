@@ -1834,3 +1834,54 @@ input[placeholder*="audit"],
   color: var(--color-text);
   border-bottom: 1px solid var(--color-border);
 }
+
+/* ---- Mobile polish for the new sections ---- */
+@media (max-width: 820px) {
+  .sidebar nav {
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .nav-group {
+    display: none;
+  }
+  .incident-list {
+    position: static;
+  }
+  .intro,
+  .try {
+    padding: var(--space-4);
+    border-radius: var(--radius);
+  }
+  .intro h2 {
+    font-size: 20px;
+    padding-inline-end: 28px;
+  }
+  .intro-lead {
+    font-size: 15px;
+  }
+  .intro-steps {
+    flex-direction: column;
+  }
+  .try-head > div:first-child {
+    flex-basis: 100%;
+  }
+  .try-quick button {
+    flex: 1;
+  }
+  .try-actions .primary {
+    width: 100%;
+  }
+  .topbar-title {
+    font-size: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .top-actions {
+    gap: 8px;
+  }
+  .top-actions .badge {
+    display: none;
+  }
+}

@@ -1,0 +1,83 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const incident = {
+  id: "case-one",
+  run_id: "run-one",
+  incident_type: "DUPLICATE_RECORDS",
+  stage: "reporting",
+  affected_count: 2,
+  detected_at: "2026-11-28T19:50:00Z",
+  evidence: { affected_order_ids: ["ORD-102", "ORD-105"] },
+  source_kind: "local_demo",
+};
+const run = {
+  id: "run-one",
+  source_name: "upload: proofline-example.csv",
+  status: "completed",
+  started_at: incident.detected_at,
+  finished_at: incident.detected_at,
+  error_code: null,
+  counts: { source_count: 5, accepted_count: 2, rejected_count: 3, duplicate_count: 1 },
+};
+const upload = {
+  ...run,
+  raw_orders: [
+    { id: 1, row_number: 1, data: { order_id: "ORD-001" } },
+    { id: 2, row_number: 2, data: { order_id: "ORD-002" } },
+    { id: 3, row_number: 3, data: { order_id: "ORD-001" } },
+    { id: 4, row_number: 4, data: { order_id: "ORD-003" } },
+    { id: 5, row_number: 5, data: { order_id: "ORD-004" } },
+  ],
+  rejected_orders: [
+    { raw_order_id: 3, reason_code: "DUPLICATE_ORDER_ID", duplicate_of_raw_id: 1 },
+    { raw_order_id: 4, reason_code: "INVALID_CUSTOMER_ID", duplicate_of_raw_id: null },
+    { raw_order_id: 5, reason_code: "INVALID_QUANTITY", duplicate_of_raw_id: null },
+  ],
+};
+
+async function mockApi(page: Page) {
+  await page.route("**/api/**", async (route) => {
+    const url = new URL(route.request().url());
+    const path = url.pathname.replace(/^\/api/, "");
+    const json = (body: unknown, status = 200) => route.fulfill({ status, json: body });
+    if (path === "/health") return json({ status: "ok", service: "proofline-ai" });
+    if (path === "/pipeline-runs/upload") return json(upload, 201);
+    if (path === "/pipeline-runs") return json({ items: [run], total: 1, limit: 20, offset: 0 });
+    if (path === "/incidents") return json({ items: [incident], limit: 20, offset: 0 });
+    return json({ detail: "not mocked" }, 404);
+  });
+}
+
+for (const theme of ["dark", "light"] as const) {
+  for (const language of ["en", "ar"] as const) {
+    test(`home renders (${theme}, ${language})`, async ({ page }, info) => {
+      await page.addInitScript(
+        ([t, l]) => {
+          localStorage.setItem("proofline-theme", t);
+          localStorage.setItem("proofline-language", l);
+        },
+        [theme, language],
+      );
+      await mockApi(page);
+      await page.goto("/");
+      await expect(page.locator(".intro h2")).toBeVisible();
+      await expect(page.locator(".plain")).toBeVisible();
+      await page.screenshot({
+        path: `e2e-results/shots/${info.project.name}-${theme}-${language}.png`,
+        fullPage: true,
+      });
+    });
+  }
+}
+
+test("one-click example shows results and rejected lines", async ({ page }, info) => {
+  await page.addInitScript(() => localStorage.setItem("proofline-language", "en"));
+  await mockApi(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try with an example" }).click();
+  await expect(page.locator(".try-result")).toContainText("Checked 5 orders");
+  const rows = page.locator(".try-rejected tbody tr");
+  await expect(rows).toHaveCount(3);
+  await expect(rows.first()).toContainText("Same order number appears twice");
+  await page.locator(".try").screenshot({ path: `e2e-results/shots/${info.project.name}-upload.png` });
+});
