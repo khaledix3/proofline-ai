@@ -542,5 +542,10 @@
   "We couldn't read this file. Use a CSV or an Excel (.xlsx) file.": "ما قدرنا نقرأ الملف. استخدم ملف CSV أو Excel (.xlsx).",
   "Choose a different column for each of the 5 fields.": "اختار عمود مختلف لكل وحدة من الـ 5 معلومات.",
   "An Excel (.xlsx) or CSV file, up to 2,000 orders. Column names can be anything, in Arabic or English: ProofLine works them out and you can correct them.": "ملف Excel (.xlsx) أو CSV، لحد 2,000 طلب. أسماء الأعمدة ممكن تكون أي إشي، بالعربي أو الإنجليزي: ProofLine بيفهمها وإنت بتقدر تصحّحها.",
-  "It needs these 5 pieces of information for each order:": "لازم يكون فيه هالـ 5 معلومات لكل طلب:"
+  "It needs these 5 pieces of information for each order:": "لازم يكون فيه هالـ 5 معلومات لكل طلب:",
+  "Summarize my file": "لخّصلي ملفي",
+  "Which lines should I fix first?": "أي سطور لازم أصلّح أول؟",
+  "Your file in simple words": "ملفك بكلام بسيط",
+  "Writing a short report…": "عم نكتب تقرير قصير…",
+  "Written by AI from the numbers ProofLine counted. Ask “Help me” for more.": "كتبه الذكاء الاصطناعي من الأرقام اللي حسبها ProofLine. اسأل «ساعدني» إذا بدك تعرف أكثر."
 }

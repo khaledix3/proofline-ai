@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { getOpenIncident } from "../assistantContext";
+import { getCheckedRun, getOpenIncident, onCheckedRun } from "../assistantContext";
 import { getLanguage, tr } from "../i18n";
 import type { View } from "../router";
 import { visitorToken } from "../visitor";
 
 type Message = { role: "user" | "assistant"; content: string };
 
+const fileSuggestions = ["Summarize my file", "Which lines should I fix first?"];
 const suggestions = [
   "What is this website?",
   "Explain the open problem simply",
@@ -20,6 +21,13 @@ export function AssistantChat({ view }: { view: View }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const body = useRef<HTMLDivElement>(null);
+  const [hasFile, setHasFile] = useState(getCheckedRun() !== null);
+  useEffect(() => {
+    const unsubscribe = onCheckedRun(() => setHasFile(getCheckedRun() !== null));
+    return () => {
+      unsubscribe();
+    };
+  }, []);
 
   // Scroll only the message list (scrollIntoView would also shift the panel and the page).
   useEffect(() => {
@@ -42,6 +50,7 @@ export function AssistantChat({ view }: { view: View }) {
           page: view,
           language: getLanguage(),
           incident_id: getOpenIncident(),
+          run_id: getCheckedRun(),
         }),
       });
       const body = (await response.json().catch(() => null)) as { reply?: string } | null;
@@ -81,7 +90,7 @@ export function AssistantChat({ view }: { view: View }) {
               {tr("Hi! Ask me anything about this website or the problem you're looking at.")}
             </p>
             <div className="assistant-chips">
-              {suggestions.map((s) => (
+              {[...(hasFile ? fileSuggestions : []), ...suggestions].map((s) => (
                 <button key={s} onClick={() => void send(tr(s))}>
                   {tr(s)}
                 </button>

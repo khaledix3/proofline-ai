@@ -51,6 +51,8 @@ async function mockApi(page: Page) {
       return json({ columns: ["order_id", "customer_id", "quantity", "unit_price", "order_date"], row_count: 5, method: "rules",
         mapping: { order_id: "order_id", customer_id: "customer_id", quantity: "quantity", unit_price: "unit_price", order_date: "order_date" } });
     if (path === "/smart-import/check") return json(upload);
+    if (path === "/assistant/file-summary")
+      return json({ mode: "ai", summary: "ملفك فيه 5 طلبات: 2 سليمين و3 فيهم مشاكل.\n• أهم مشكلة: طلب مكرر (ORD-001)، وهاد بيكبّر المبيعات.\n• طلب بدون رقم زبون، وطلب كميته صفر.\nالخطوة الجاية: نزّل الملف النظيف، وصلّح السطور 5 و6." });
     if (path === "/pipeline-runs") return json({ items: [run], total: 1, limit: 20, offset: 0 });
     if (path === "/incidents") return json({ items: [incident], limit: 20, offset: 0 });
     return json({ detail: "not mocked" }, 404);

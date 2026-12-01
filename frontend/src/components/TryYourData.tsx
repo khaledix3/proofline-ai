@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
-import { tr } from "../i18n";
+import { getLanguage, tr } from "../i18n";
 import { visitorToken } from "../visitor";
+import { setCheckedRun } from "../assistantContext";
 
 const TEMPLATE = `order_id,customer_id,quantity,unit_price,order_date
 ORD-001,CUST-01,2,12.50,2026-01-01
@@ -182,6 +183,7 @@ export function TryYourData({ onChecked }: { onChecked: (runId: string) => void 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+  const [summary, setSummary] = useState<{ text: string | null; loading: boolean } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const mappingComplete = (m: Record<string, string | null>) =>
     FIELDS.every((f) => m[f]) && new Set(FIELDS.map((f) => m[f])).size === FIELDS.length;
@@ -208,10 +210,28 @@ export function TryYourData({ onChecked }: { onChecked: (runId: string) => void 
       const record = await post("check", { file_name: file.name, content_base64: file.base64, mapping: chosen });
       if (!record || typeof record.id !== "string") throw new Error(tr(errorText(null)));
       setResult(parseResult(record));
+      setCheckedRun(record.id);
+      void loadSummary(record.id);
     } catch (e) {
       setError(e instanceof Error ? e.message : tr(errorText(null)));
     } finally {
       setBusy(false);
+    }
+  };
+
+  /** A short plain-language report written by the AI from numbers ProofLine computed. */
+  const loadSummary = async (runId: string) => {
+    setSummary({ text: null, loading: true });
+    try {
+      const response = await fetch("/api/assistant/file-summary", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Visitor-Token": visitorToken() },
+        body: JSON.stringify({ run_id: runId, language: getLanguage() }),
+      });
+      const data = (await response.json().catch(() => null)) as { summary?: string | null } | null;
+      setSummary({ text: response.ok && typeof data?.summary === "string" ? data.summary : null, loading: false });
+    } catch {
+      setSummary({ text: null, loading: false });
     }
   };
 
@@ -221,6 +241,7 @@ export function TryYourData({ onChecked }: { onChecked: (runId: string) => void 
     setBusy(true);
     setError(null);
     setResult(null);
+    setSummary(null);
     setPreview(null);
     try {
       const record = (await post("preview", { file_name: file.name, content_base64: file.base64 })) as Preview | null;
@@ -382,6 +403,15 @@ export function TryYourData({ onChecked }: { onChecked: (runId: string) => void 
             )}
             <button onClick={() => onChecked(result.id)}>{tr("See the problems found")}</button>
           </div>
+        </div>
+      )}
+      {result && summary && (summary.loading || summary.text) && (
+        <div className="try-summary">
+          <h3>✨ {tr("Your file in simple words")}</h3>
+          {summary.loading ? <p className="muted">{tr("Writing a short report…")}</p> : <p>{summary.text}</p>}
+          {!summary.loading && (
+            <small>{tr("Written by AI from the numbers ProofLine counted. Ask “Help me” for more.")}</small>
+          )}
         </div>
       )}
       {result && result.rejected.length > 0 && (
