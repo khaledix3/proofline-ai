@@ -4,6 +4,7 @@ import { labels, short } from "../format";
 import { tr } from "../i18n";
 import type { IncidentType, Run } from "../types";
 import { Intro } from "../components/Intro";
+import { TryYourData } from "../components/TryYourData";
 import { IncidentBrowser } from "./IncidentBrowser";
 
 export function IncidentsPage({
@@ -14,6 +15,7 @@ export function IncidentsPage({
   setSourceKind,
   revision,
   savedAudits,
+  onUploaded,
 }: {
   runs: Run[] | undefined;
   runId: string;
@@ -22,11 +24,13 @@ export function IncidentsPage({
   setSourceKind: (value: string) => void;
   revision: number;
   savedAudits: boolean;
+  onUploaded: (runId: string) => void;
 }) {
   const [type, setType] = useState("");
   return (
     <>
       {!savedAudits && <Intro />}
+      {!savedAudits && <TryYourData onChecked={onUploaded} />}
       <div className="filters toolbar">
         <SourceFilter
           value={sourceKind}

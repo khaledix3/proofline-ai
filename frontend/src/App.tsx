@@ -101,6 +101,12 @@ export default function App() {
           setSourceKind={changeSource}
           revision={revision}
           savedAudits={view === "Saved audits"}
+          onUploaded={(id) => {
+            setSourceKind("");
+            setOffset(0);
+            setRunId(id);
+            setRevision((current) => current + 1);
+          }}
         />
       )}
     </Layout>
