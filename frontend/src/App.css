@@ -1764,3 +1764,48 @@ input[placeholder*="audit"],
   font-size: 15px;
   color: var(--color-text);
 }
+
+.try-guide {
+  margin-top: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg);
+}
+.try-guide summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--color-text);
+}
+.try-guide ul {
+  margin: var(--space-3) 0;
+  padding-inline-start: 20px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--color-text);
+}
+.try-guide table {
+  width: 100%;
+  font-size: 14px;
+}
+.try-guide th,
+.try-guide td {
+  text-align: start;
+  padding: 6px 10px;
+  color: var(--color-text);
+}
+.try-sample {
+  margin: var(--space-3) 0 4px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.try-guide pre {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 13px;
+  overflow-x: auto;
+}

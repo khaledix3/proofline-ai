@@ -10,6 +10,55 @@ ORD-004,CUST-04,0,5.00,2026-01-04
 `;
 const MAX_BYTES = 200_000;
 
+const COLUMNS: [string, string, string, string][] = [
+  ["order_id", "Order number", "ORD-001", "Letters, numbers, - or _ (up to 64)"],
+  ["customer_id", "Customer number", "CUST-01", "Letters, numbers, - or _ (cannot be empty)"],
+  ["quantity", "How many items", "2", "Whole number from 1 to 1,000,000"],
+  ["unit_price", "Price of one item", "12.50", "Number, 0 or more, up to 2 decimals"],
+  ["order_date", "Order date", "2026-01-31", "Year-month-day (YYYY-MM-DD)"],
+];
+
+function FileGuide() {
+  return (
+    <details className="try-guide" open>
+      <summary>{tr("What file can I upload?")}</summary>
+      <ul>
+        <li>{tr("A CSV file (in Excel: File → Save As → CSV). Up to 2,000 orders.")}</li>
+        <li>{tr("One order per line. The first line must be the column names below, in this exact order.")}</li>
+        <li>{tr("Lines that break a rule are not deleted: they are marked as rejected and you can see why.")}</li>
+      </ul>
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{tr("Column")}</th>
+              <th>{tr("Meaning")}</th>
+              <th>{tr("Example")}</th>
+              <th>{tr("Rule")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {COLUMNS.map(([column, meaning, example, rule]) => (
+              <tr key={column}>
+                <td>
+                  <code dir="ltr">{column}</code>
+                </td>
+                <td>{tr(meaning)}</td>
+                <td>
+                  <code dir="ltr">{example}</code>
+                </td>
+                <td>{tr(rule)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="try-sample">{tr("A complete file looks like this:")}</p>
+      <pre dir="ltr">{TEMPLATE.split("\n").slice(0, 3).join("\n")}</pre>
+    </details>
+  );
+}
+
 type Result = { id: string; counts: Record<string, number> };
 
 const errorText = (code: unknown) =>
@@ -93,6 +142,7 @@ export function TryYourData({ onChecked }: { onChecked: (runId: string) => void 
         </div>
         <button onClick={downloadTemplate}>{tr("Download example file")}</button>
       </div>
+      <FileGuide />
       <div
         className="try-drop"
         onDragOver={(event) => event.preventDefault()}
