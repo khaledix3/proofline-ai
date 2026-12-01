@@ -529,5 +529,18 @@
   "Send": "إرسال",
   "AI can make mistakes. Your chat is not saved.": "الذكاء الاصطناعي ممكن يغلط. المحادثة ما بتنحفظ.",
   "You're sending messages too fast. Wait a few minutes and try again.": "بعتت رسائل كثير بسرعة. استنى كم دقيقة وجرّب.",
-  "Something went wrong. Try again.": "صار خطأ. جرّب كمان مرة."
+  "Something went wrong. Try again.": "صار خطأ. جرّب كمان مرة.",
+  "Upload your orders file (Excel or CSV, any column names). ProofLine works out the columns, finds the mistakes, and gives you a clean file back.": "ارفع ملف طلباتك (Excel أو CSV، وبأي أسماء أعمدة). ProofLine بيفهم الأعمدة، وبيلاقي الأخطاء، وبيرجّعلك ملف نظيف.",
+  "Choose a file (Excel or CSV)": "اختار ملف (Excel أو CSV)",
+  "ProofLine's AI read your columns": "الذكاء الاصطناعي بـ ProofLine قرأ أعمدة ملفك",
+  "ProofLine read your columns": "ProofLine قرأ أعمدة ملفك",
+  "Check that each field points to the right column, then press “Check my data”.": "تأكد إنه كل معلومة مربوطة بالعمود الصح، وبعدين اضغط «افحص بياناتي».",
+  "Choose a column…": "اختار عمود…",
+  "Each field needs its own column.": "كل معلومة لازم يكون إلها عمود خاص فيها.",
+  "Download the clean file": "نزّل الملف النظيف",
+  "Download lines to review": "نزّل السطور اللي بدها مراجعة",
+  "We couldn't read this file. Use a CSV or an Excel (.xlsx) file.": "ما قدرنا نقرأ الملف. استخدم ملف CSV أو Excel (.xlsx).",
+  "Choose a different column for each of the 5 fields.": "اختار عمود مختلف لكل وحدة من الـ 5 معلومات.",
+  "An Excel (.xlsx) or CSV file, up to 2,000 orders. Column names can be anything, in Arabic or English: ProofLine works them out and you can correct them.": "ملف Excel (.xlsx) أو CSV، لحد 2,000 طلب. أسماء الأعمدة ممكن تكون أي إشي، بالعربي أو الإنجليزي: ProofLine بيفهمها وإنت بتقدر تصحّحها.",
+  "It needs these 5 pieces of information for each order:": "لازم يكون فيه هالـ 5 معلومات لكل طلب:"
 }

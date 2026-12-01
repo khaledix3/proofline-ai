@@ -2153,3 +2153,44 @@ input[placeholder*="audit"],
   font-size: 11px;
   color: var(--color-muted);
 }
+
+/* ---- Smart import: column mapping + downloads ---- */
+.try-mapping {
+  margin-top: var(--space-4);
+  border: 1px solid var(--color-accent-border);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+}
+.try-mapping h3 {
+  font-size: 16px;
+  margin: 0 0 4px;
+  color: var(--color-text);
+}
+.try-mapping h3 small {
+  font-weight: 400;
+  color: var(--color-muted);
+}
+.try-mapping p {
+  margin: 0 0 var(--space-3);
+  font-size: 14px;
+  color: var(--color-muted);
+}
+.try-mapping-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-3);
+}
+.try-mapping select.missing {
+  border-color: #e5484d;
+}
+.try-warn {
+  display: block;
+  margin-top: var(--space-2);
+  color: #e5484d;
+}
+.try-downloads {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}

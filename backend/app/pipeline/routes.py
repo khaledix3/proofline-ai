@@ -74,14 +74,19 @@ def upload_csv(body: UploadRequest, request: Request, session: Session = Depends
         raise HTTPException(422, detail={"error": "NO_ROWS"})
     if len(lines) - 1 > MAX_UPLOAD_ROWS:
         raise HTTPException(422, detail={"error": "TOO_MANY_ROWS", "limit": MAX_UPLOAD_ROWS})
+    return run_visitor_csv(session, request, "\n".join(lines) + "\n", body.name)
+
+
+def run_visitor_csv(session: Session, request: Request, csv_text: str, file_name: str) -> dict:
+    """Check a visitor's orders CSV (standard header) privately, with rate limits."""
     token = visitor_token(request)
     if token is None:
         raise HTTPException(422, detail={"error": "MISSING_VISITOR_TOKEN"})
     client = client_key(request)
     check_rate_limit(session, token, client)
-    name = "upload: " + "".join(ch for ch in body.name if ch.isprintable())[:80]
+    name = "upload: " + "".join(ch for ch in file_name if ch.isprintable())[:80]
     try:
-        run_id = execute_pipeline(session, "\n".join(lines) + "\n", name)
+        run_id = execute_pipeline(session, csv_text, name)
         record_upload(session, run_id, token, client)
         return get_run_result(session, run_id)
     except PipelineProcessingError as exc:
