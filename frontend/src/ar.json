@@ -462,5 +462,6 @@
   "1,000 orders checked:": "انفحص 1,000 طلب:",
   "OK": "سليم",
   "with a problem": "فيها مشكلة",
-  "Most problems: no customer number (236) or cancelled orders (21).": "أغلب المشاكل: ما في رقم زبون (236) أو طلبات ملغية (21)."
+  "Most problems: no customer number (236) or cancelled orders (21).": "أغلب المشاكل: ما في رقم زبون (236) أو طلبات ملغية (21).",
+  "Found on": "انكشفت بتاريخ"
 }

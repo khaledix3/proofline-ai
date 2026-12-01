@@ -58,14 +58,12 @@ export function Workspace({
       <header className="case-header">
         <div>
           <h2>{labels[incident.incident_type]}</h2>
-          <p>
-            {tr("Run")}
-            <code>{short(incident.run_id)}</code> · {date(incident.detected_at)}
+          <p title={`${tr("Run")}${short(incident.run_id)}`}>
+            {tr("Found on")} {date(incident.detected_at)}
           </p>
         </div>
         <Badge tone="amber">
-          {incident.affected_count}
-          {tr("affected")}
+          {incident.affected_count} {tr(incident.affected_count === 1 ? "order" : "orders")}
         </Badge>
       </header>
       <div className="tabs" role="tablist" aria-label={tr("Incident inspection")}>
