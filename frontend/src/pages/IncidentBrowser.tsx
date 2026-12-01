@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { decodeIncidents } from "../api";
 import { Workspace, type Tab } from "../components/Workspace";
-import { date, human, labels, short } from "../format";
+import { labels } from "../format";
 import { useResource } from "../hooks";
 import { tr } from "../i18n";
 import { Badge, Empty, Icon, Loading, Notice } from "../ui";
+import { plainSummary } from "../components/PlainExplainer";
 
 export function IncidentBrowser({
   runId,
@@ -42,13 +43,13 @@ export function IncidentBrowser({
       <section className="incident-list">
         <div className="list-title">
           <h2>{tr("Pick a problem")}</h2>
-          <span className="count">{validRows?.length ?? "—"}</span>
+          
         </div>
         {rows.loading && <Loading text={tr("Loading incidents\u2026")} />}
         {rows.error && <Notice error>{rows.error}</Notice>}
         {validRows?.length === 0 && (
           <Empty title={tr("No incidents in this scope")}>
-            {tr("Choose another run or incident type.")}
+            {tr("Nothing to fix here. Try another filter, or check your own file above.")}
           </Empty>
         )}
         {validRows?.map((item) => (
@@ -63,25 +64,14 @@ export function IncidentBrowser({
                 <Icon name="incident" />
               </span>
               <Badge>
-                {item.affected_count}
-                {tr("affected")}
+                {item.affected_count} {tr(item.affected_count === 1 ? "order" : "orders")}
               </Badge>
             </div>
             <strong>{labels[item.incident_type]}</strong>
-            {item.source_kind && <Badge>{human(item.source_kind)}</Badge>}
-            <span>
-              {tr("Run")}
-              {short(item.run_id)} ·{" "}
-              {human(
-                typeof item.evidence.output_stage === "string"
-                  ? item.evidence.output_stage
-                  : item.stage,
-              )}
-            </span>
-            <small>{date(item.detected_at)}</small>
+            <span>{plainSummary(item.incident_type)}</span>
           </button>
         ))}
-        {rows.data && (
+        {rows.data && (offset > 0 || rows.data.items.length >= 20) && (
           <div className="pager">
             <button
               disabled={!offset}

@@ -1897,3 +1897,23 @@ input[placeholder*="audit"],
     width: 100%;
   }
 }
+
+/* ---- Simpler: collapsed filters ---- */
+.filter-box {
+  margin-bottom: var(--space-4);
+}
+.filter-box > summary {
+  cursor: pointer;
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-muted);
+  padding: 6px 0;
+}
+.filter-box[open] > summary {
+  margin-bottom: var(--space-2);
+}
+.incident-card > span {
+  color: var(--color-muted);
+  line-height: 1.45;
+}

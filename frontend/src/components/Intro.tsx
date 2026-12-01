@@ -39,7 +39,7 @@ export function Intro() {
       <h2>{tr("ProofLine checks business data for hidden mistakes")}</h2>
       <p className="intro-lead">
         {tr(
-          "When a company moves its sales data from one system to another, some orders can get lost, counted twice, or arrive late, and nobody notices. ProofLine finds these mistakes, explains them in plain words, and lets you test a fix without touching the real data.",
+          "Orders can get lost, counted twice, or arrive late, and nobody notices. ProofLine finds these mistakes and explains them in plain words.",
         )}
       </p>
       <ol className="intro-steps">
@@ -62,16 +62,16 @@ export function Intro() {
           <span className="intro-tag real">{tr("Real data")}</span>
           <p>
             {tr(
-              "1,000 real sales lines from a UK online gift shop (2010–2011), shared publicly by the UCI Machine Learning Repository.",
+              "Real sales from an online gift shop in the UK (2010–2011). It's a free public dataset.",
             )}
           </p>
           <p className="intro-stats">
-            <strong>743</strong> {tr("passed the checks")} ·{" "}
-            <strong>257</strong> {tr("were rejected")}
+            {tr("1,000 orders checked:")} <strong>743</strong> {tr("OK")} ·{" "}
+            <strong>257</strong> {tr("with a problem")}
           </p>
           <p className="intro-note">
             {tr(
-              "Why rejected? 236 had no customer ID, and 21 were cancelled or returned orders.",
+              "Most problems: no customer number (236) or cancelled orders (21).",
             )}
           </p>
           <a
@@ -86,7 +86,7 @@ export function Intro() {
           <span className="intro-tag test">{tr("Planted mistakes")}</span>
           <p>
             {tr(
-              "Copies of the same real data where we broke something on purpose: deleted a row, copied one twice, renamed a column, or delayed a record. This proves ProofLine really catches each mistake.",
+              "The same real sales, but we broke them on purpose to prove ProofLine catches every mistake.",
             )}
           </p>
         </article>
@@ -94,7 +94,7 @@ export function Intro() {
           <span className="intro-tag demo">{tr("Practice examples")}</span>
           <p>
             {tr(
-              "Small made-up examples, one for each kind of mistake, so you can explore safely.",
+              "Small made-up examples to play with.",
             )}
           </p>
         </article>

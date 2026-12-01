@@ -62,6 +62,7 @@ for (const theme of ["dark", "light"] as const) {
       await page.goto("/");
       await expect(page.locator(".intro h2")).toBeVisible();
       await expect(page.locator(".plain")).toBeVisible();
+      await expect(page.locator(".incident-card").first()).toBeVisible();
       await page.screenshot({
         path: `e2e-results/shots/${info.project.name}-${theme}-${language}.jpg`, type: "jpeg", quality: 60,
         fullPage: true,

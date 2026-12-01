@@ -9,9 +9,9 @@ export function SourceFilter({
 }) {
   return (
     <label className="field">
-      {tr("Source category")}
+      {tr("Data")}
       <select value={value} onChange={(event) => onChange(event.target.value)}>
-        <option value="">{tr("All sources")}</option>
+        <option value="">{tr("All data")}</option>
         <option value="local_demo">{tr("Practice examples")}</option>
         <option value="uci_real">{tr("Real data")}</option>
         <option value="uci_controlled">

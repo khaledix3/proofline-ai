@@ -200,7 +200,7 @@ describe("dashboard navigation and real counts", () => {
   it("loads real counts, run reconciliation, and backend connection", async () => {
     mockApi();
     render(<App />);
-    await screen.findByText("Backend connected");
+    await screen.findByRole("heading", { name: "Missing records" });
     fireEvent.click(screen.getByRole("button", { name: "Data uploads" }));
     expect(
       await screen.findByText("Synthetic test fixture"),
@@ -216,10 +216,10 @@ describe("dashboard navigation and real counts", () => {
     );
     render(<App />);
     await screen.findByRole("heading", { name: "Missing records" });
-    fireEvent.change(screen.getByLabelText("Pipeline run"), {
+    fireEvent.change(screen.getByLabelText("File"), {
       target: { value: "run-one" },
     });
-    fireEvent.change(screen.getByLabelText("Incident type"), {
+    fireEvent.change(screen.getByLabelText("Problem type"), {
       target: { value: "SCHEMA_DRIFT" },
     });
     await screen.findByText("No incidents in this scope");
@@ -258,7 +258,7 @@ describe("dashboard navigation and real counts", () => {
           : undefined,
     );
     render(<App />);
-    fireEvent.change(screen.getByLabelText("Incident type"), {
+    fireEvent.change(screen.getByLabelText("Problem type"), {
       target: { value: "SCHEMA_DRIFT" },
     });
     await screen.findByText("No incidents in this scope");

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
+import { waitFor } from "@testing-library/react";
 import App from "../App";
 import { setLanguage, translateStatement, translateCode } from "../i18n";
 import { date } from "../format";
@@ -77,7 +78,9 @@ it("uses Arabic and RTL, retains technical route names, and toggles to English",
   render(<App />);
   expect(document.documentElement).toHaveAttribute("dir", "rtl");
   expect(document.documentElement).toHaveAttribute("lang", "ar");
-  expect(await screen.findByText("الخادم متصل")).toBeInTheDocument();
+  await waitFor(() =>
+    expect(fetch.mock.calls.some(([url]) => String(url) === "/api/health")).toBe(true),
+  );
   expect(
     screen.getByRole("heading", { name: "المشاكل المكتشفة" }),
   ).toBeInTheDocument();
@@ -93,7 +96,7 @@ it("uses Arabic and RTL, retains technical route names, and toggles to English",
 it("filters real and controlled data using unchanged source-kind identifiers", async () => {
   const fetch = api();
   render(<App />);
-  fireEvent.change(screen.getByLabelText("فئة المصدر"), {
+  fireEvent.change(screen.getByLabelText("البيانات"), {
     target: { value: "uci_controlled" },
   });
   await screen.findByText("لا توجد حوادث ضمن النطاق المحدد");

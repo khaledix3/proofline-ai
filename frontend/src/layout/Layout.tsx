@@ -49,7 +49,7 @@ export function Layout({
           </span>
           <span>
             ProofLine <b>AI</b>
-            <small>{tr("DATA RELIABILITY WORKSPACE")}</small>
+            <small>{tr("Finds mistakes in your data")}</small>
           </span>
         </a>
         <nav aria-label={tr("Main navigation")}>
@@ -77,31 +77,14 @@ export function Layout({
             </button>
           ))}
         </nav>
-        <div className="sidebar-foot">
-          <Icon name="shield" />
-          <strong>{tr("Evidence before action")}</strong>
-          <p>{tr("Inspect real observations. Simulate corrections safely.")}</p>
-        </div>
       </aside>
       <main>
         <header className="topbar">
           <h1 className="topbar-title">{tr(viewTitle(view))}</h1>
           <div className="top-actions">
-            <Badge
-              tone={
-                connection === "ok"
-                  ? "green"
-                  : connection === "error"
-                    ? "red"
-                    : "neutral"
-              }
-            >
-              {connection === "ok"
-                ? tr("Backend connected")
-                : connection === "error"
-                  ? tr("Backend unavailable")
-                  : tr("Connecting…")}
-            </Badge>
+            {connection === "error" && (
+              <Badge tone="red">{tr("Backend unavailable")}</Badge>
+            )}
             <label className="language-switch">
               <span className="sr-only">{tr("Language")}</span>
               <select
