@@ -504,5 +504,15 @@
   "No need to change it. It just makes the test give the same result if you run it again.": "ما في داعي تغيّره. بس بيخلّي الاختبار يطلع نفس النتيجة إذا عدته.",
   "How many orders from the file we test with. 25 is enough.": "كم طلب ناخذ من الملف عشان نختبر عليهم. 25 كفاية.",
   "Like an exam grade: 1 means ProofLine caught every mistake and never got it wrong. Closer to 0 is worse.": "زي علامة الامتحان: 1 يعني ProofLine مسك كل الأخطاء وما غلط ولا مرة. كل ما قربت من 0 يعني أسوأ.",
-  "Which mistake we make on purpose. For example: copy an order.": "شو الخطأ اللي بدنا نعمله عن قصد. مثلاً: نكرر طلب."
+  "Which mistake we make on purpose. For example: copy an order.": "شو الخطأ اللي بدنا نعمله عن قصد. مثلاً: نكرر طلب.",
+  "Unusual changes": "تغيّرات غريبة",
+  "ProofLine learns what is normal from earlier files and warns you when a file is very different, for example far fewer orders than usual.": "ProofLine بيتعلّم شو الطبيعي من الملفات اللي قبل، وبينبّهك لما ملف يكون مختلف كثير، مثلاً طلبات أقل بكثير من العادة.",
+  "Could not check for unusual changes right now.": "ما قدرنا نفحص التغيّرات الغريبة هلأ.",
+  "Not enough history yet. ProofLine needs at least": "ما في تاريخ كافي لسا. ProofLine محتاج على الأقل",
+  "files to learn what is normal.": "ملفات عشان يتعلّم شو الطبيعي.",
+  "Nothing unusual. Every file looks like the ones before it.": "ما في إشي غريب. كل ملف شبه اللي قبله.",
+  "Usually about": "بالعادة حوالي",
+  "Much fewer than normal.": "أقل بكثير من الطبيعي.",
+  "Much more than normal.": "أكثر بكثير من الطبيعي.",
+  "of orders were rejected": "من الطلبات انرفضت"
 }

@@ -4,6 +4,7 @@ import { HealthCenter } from "./components/HealthCenter";
 import { ReliabilityLab } from "./components/ReliabilityLab";
 import { SourceFilter } from "./components/SourceFilter";
 import { PageHelp } from "./components/PageHelp";
+import { Anomalies } from "./components/Anomalies";
 import { useResource } from "./hooks";
 import { getLanguage, setLanguage, tr, type Language } from "./i18n";
 import { Layout } from "./layout/Layout";
@@ -85,6 +86,7 @@ export default function App() {
           <div className="filters toolbar">
             <SourceFilter value={sourceKind} onChange={changeSource} />
           </div>
+          <Anomalies sourceKind={sourceKind} revision={revision} />
           <HealthCenter
             key={sourceKind}
             sourceKind={sourceKind}

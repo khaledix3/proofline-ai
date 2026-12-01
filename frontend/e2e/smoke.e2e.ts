@@ -41,6 +41,10 @@ async function mockApi(page: Page) {
     const path = url.pathname.replace(/^\/api/, "");
     const json = (body: unknown, status = 200) => route.fulfill({ status, json: body });
     if (path === "/health") return json({ status: "ok", service: "proofline-ai" });
+    if (path === "/data-health/anomalies")
+      return json({ enough_history: true, run_count: 8, min_history: 5, items: [
+        { run_id: "run-7", source_name: "upload: shop-orders-monday.csv", metric: "source_count", value: 20, typical: 100.5, direction: "lower" },
+      ] });
     if (path === "/pipeline-runs/upload") return json(upload, 201);
     if (path === "/pipeline-runs") return json({ items: [run], total: 1, limit: 20, offset: 0 });
     if (path === "/incidents") return json({ items: [incident], limit: 20, offset: 0 });
