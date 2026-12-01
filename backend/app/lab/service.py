@@ -173,5 +173,6 @@ def list_evaluations(session,run_id=None,limit=10,offset=0):
     if run_id: query=query.where(LabEvaluation.source_run_id==run_id)
     total=session.scalar(select(func.count()).select_from(query.subquery()))
     rows=session.scalars(query.order_by(LabEvaluation.started_at.desc(),LabEvaluation.id).limit(limit).offset(offset)).all()
-    return {'items':[{'id':r.id,'source_run_id':r.source_run_id,'status':r.status,'config':r.config,'started_at':r.started_at,'metrics':checked(r)['metrics']} for r in rows],
+    names=dict(session.execute(select(PipelineRun.id,PipelineRun.source_name).where(PipelineRun.id.in_({r.source_run_id for r in rows}))).tuples().all()) if rows else {}
+    return {'items':[{'id':r.id,'source_run_id':r.source_run_id,'source_name':names.get(r.source_run_id),'status':r.status,'config':r.config,'started_at':r.started_at,'metrics':checked(r)['metrics']} for r in rows],
         'total':total,'limit':limit,'offset':offset}
