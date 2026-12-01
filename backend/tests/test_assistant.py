@@ -1,3 +1,4 @@
+import json
 from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
@@ -84,3 +85,54 @@ def test_incident_context_keeps_only_numbers():
                                      'detected_at': 'x', 'evidence': {'counts': {'raw_count': 8, 'note': 'CUST-02'},
                                                                       'affected_order_ids': ['ORD-1']}})
     assert 'CUST-02' not in text and 'ORD-1' not in text and 'raw_count' in text
+
+
+def upload(client, headers, csv=None):
+    csv = csv or ('order_id,customer_id,quantity,unit_price,order_date\n'
+                  'A-1,SECRET-C1,2,10.00,2026-01-01\nA-1,SECRET-C1,2,10.00,2026-01-01\n'
+                  'A-2,,1,5.00,2026-01-02\nA-3,SECRET-C3,3,1.50,2026-01-02\n')
+    return client.post('/pipeline-runs/upload', json={'csv': csv, 'name': 'shop.csv'}, headers=headers).json()['id']
+
+
+def fake_ai(monkeypatch, captured):
+    monkeypatch.setenv('AI_PROVIDER', 'gemini')
+    monkeypatch.setenv('GEMINI_API_KEY', 'dummy-gemini-key')
+    class FakeClient:
+        def __init__(self, **kwargs):
+            self.chat = SimpleNamespace(completions=self)
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            pass
+        def create(self, **kwargs):
+            captured.append(kwargs['messages'][0]['content'])
+            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content='Your file: 2 fine orders.'))])
+    monkeypatch.setattr(provider, 'OpenAI', FakeClient)
+
+
+def test_file_facts_summary_and_chat_use_real_numbers_only_for_the_owner(db_engine, monkeypatch):
+    service._recent.clear()
+    captured = []
+    mine = {'X-Visitor-Token': 'visitor-token-owner-1234'}
+    other = {'X-Visitor-Token': 'visitor-token-other-5678'}
+    try:
+        with client_for(db_engine) as client:
+            run_id = upload(client, mine)
+            fake_ai(monkeypatch, captured)
+            summary = client.post('/assistant/file-summary', json={'run_id': run_id}, headers=mine).json()
+            assert summary['mode'] == 'ai' and summary['summary'] == 'Your file: 2 fine orders.'
+            facts = summary['facts']
+            assert facts['orders_in_file'] == 4 and facts['ok_orders'] == 2 and facts['rejected_orders'] == 2
+            assert facts['rejected_by_reason'] == {'DUPLICATE_ORDER_ID': 1, 'INVALID_CUSTOMER_ID': 1}
+            assert facts['ok_value_total'] == '24.50'
+            assert facts['ok_orders_per_day'] == {'2026-01-01': 1, '2026-01-02': 1}
+            assert [line['line'] for line in facts['rejected_lines']] == [3, 4]
+            assert 'SECRET' not in json.dumps(facts) and 'SECRET' not in captured[0]
+            chat = client.post('/assistant/chat', json={'messages': [{'role': 'user', 'content': 'why was line 3 rejected?'}],
+                                                        'run_id': run_id}, headers=mine).json()
+            assert chat['mode'] == 'ai' and 'DUPLICATE_ORDER_ID' in captured[1]
+            assert client.post('/assistant/file-summary', json={'run_id': run_id}, headers=other).status_code == 404
+            assert client.post('/assistant/chat', json={'messages': [{'role': 'user', 'content': 'x'}], 'run_id': run_id},
+                               headers=other).status_code == 404
+    finally:
+        app.dependency_overrides.pop(get_session, None)

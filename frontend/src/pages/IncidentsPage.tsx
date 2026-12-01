@@ -33,40 +33,46 @@ export function IncidentsPage({
       {!savedAudits && <TryYourData onChecked={onUploaded} />}
       <details className="filter-box">
         <summary>{tr("Filter the list")}</summary>
-      <div className="filters toolbar">
-        <SourceFilter
-          value={sourceKind}
-          onChange={(value) => {
-            setSourceKind(value);
-            setRunId("");
-          }}
-        />
-        <label className="field">
-          {tr("File")}
-          <select value={runId} onChange={(event) => setRunId(event.target.value)}>
-            <option value="">{tr("All files")}</option>
-            {runId && !runs?.some((run) => run.id === runId) && (
-              <option value={runId}>{short(runId)}</option>
-            )}
-            {runs?.map((run) => (
-              <option value={run.id} key={run.id}>
-                {runLabel(run)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          {tr("Problem type")}
-          <select value={type} onChange={(event) => setType(event.target.value)}>
-            <option value="">{tr("All problems")}</option>
-            {(Object.keys(labels) as IncidentType[]).map((key) => (
-              <option key={key} value={key}>
-                {labels[key]}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+        <div className="filters toolbar">
+          <SourceFilter
+            value={sourceKind}
+            onChange={(value) => {
+              setSourceKind(value);
+              setRunId("");
+            }}
+          />
+          <label className="field">
+            {tr("File")}
+            <select
+              value={runId}
+              onChange={(event) => setRunId(event.target.value)}
+            >
+              <option value="">{tr("All files")}</option>
+              {runId && !runs?.some((run) => run.id === runId) && (
+                <option value={runId}>{short(runId)}</option>
+              )}
+              {runs?.map((run) => (
+                <option value={run.id} key={run.id}>
+                  {runLabel(run)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            {tr("Problem type")}
+            <select
+              value={type}
+              onChange={(event) => setType(event.target.value)}
+            >
+              <option value="">{tr("All problems")}</option>
+              {(Object.keys(labels) as IncidentType[]).map((key) => (
+                <option key={key} value={key}>
+                  {labels[key]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
       </details>
       <IncidentBrowser
         key={`${runId}:${type}:${savedAudits}:${sourceKind}`}

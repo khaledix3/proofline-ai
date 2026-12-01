@@ -79,7 +79,9 @@ it("uses Arabic and RTL, retains technical route names, and toggles to English",
   expect(document.documentElement).toHaveAttribute("dir", "rtl");
   expect(document.documentElement).toHaveAttribute("lang", "ar");
   await waitFor(() =>
-    expect(fetch.mock.calls.some(([url]) => String(url) === "/api/health")).toBe(true),
+    expect(
+      fetch.mock.calls.some(([url]) => String(url) === "/api/health"),
+    ).toBe(true),
   );
   expect(
     screen.getByRole("heading", { name: "المشاكل المكتشفة" }),

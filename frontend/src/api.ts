@@ -128,7 +128,14 @@ const RETRY_BASE_MS = import.meta.env.MODE === "test" ? 0 : 1500;
 const wait = (ms: number, signal?: AbortSignal | null) =>
   new Promise<void>((resolve) => {
     const timer = setTimeout(resolve, ms);
-    signal?.addEventListener("abort", () => { clearTimeout(timer); resolve(); }, { once: true });
+    signal?.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        resolve();
+      },
+      { once: true },
+    );
   });
 
 /** Reads (GET) retry while the free-tier server wakes up, so nobody has to press refresh. */
@@ -144,7 +151,8 @@ export async function request<T>(
     } catch (error) {
       const status = (error as { status?: number }).status;
       const temporary = status === undefined || status >= 500;
-      if (attempt >= retries || !temporary || options.signal?.aborted) throw error;
+      if (attempt >= retries || !temporary || options.signal?.aborted)
+        throw error;
       await wait(RETRY_BASE_MS * 2 ** attempt, options.signal);
       if (options.signal?.aborted) throw error;
     }
@@ -191,7 +199,9 @@ async function requestOnce<T>(
     if (controller.signal.aborted && !options.signal?.aborted)
       // Already waited 15 s: report it instead of retrying (status 408 = not retried).
       throw Object.assign(
-        new Error("The backend request timed out. No source correction was requested. Refresh or retry."),
+        new Error(
+          "The backend request timed out. No source correction was requested. Refresh or retry.",
+        ),
         { status: 408 },
       );
     throw error;

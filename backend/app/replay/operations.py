@@ -2,7 +2,7 @@ from copy import deepcopy
 from collections import Counter
 from typing import Literal
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from app.models import CleanOrder, RejectedOrder, ReportedOrder, ReportingExpectedOrder, ReportingStage
@@ -11,7 +11,7 @@ from app.pipeline.service import persist_order_outcomes
 from app.replay.errors import ReplayRejected
 from app.replay.inputs import fingerprint
 from app.replay.sandbox import isolated_database
-from app.replay.state import identities, validation_results
+from app.replay.state import validation_results
 
 Operation = Literal["recover_missing_reporting", "deduplicate_processing"]
 SUPPORTED = {"recover_missing_reporting": "MISSING_RECORDS", "deduplicate_processing": "DUPLICATE_RECORDS"}

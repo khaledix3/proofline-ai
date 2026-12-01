@@ -1,7 +1,12 @@
 import { tr } from "../i18n";
 import type { View } from "../router";
 
-type Help = { what: string; like: string; steps: string[]; terms?: [string, string][] };
+type Help = {
+  what: string;
+  like: string;
+  steps: string[];
+  terms?: [string, string][];
+};
 
 /** One short, plain explanation at the top of every page. */
 const help: Partial<Record<View, Help>> = {
@@ -17,7 +22,11 @@ const help: Partial<Record<View, Help>> = {
   "Saved audits": {
     what: "Every safe fix that someone tried is saved here, with its result. None of these changed the real data.",
     like: "Like a notebook where you write down each experiment and what happened.",
-    steps: ["Pick a problem", "Open “Fix it safely”", "See the fixes that were tried"],
+    steps: [
+      "Pick a problem",
+      "Open “Fix it safely”",
+      "See the fixes that were tried",
+    ],
   },
   "Data Health": {
     what: "A health report for all the data: how many orders were checked, how many were OK, and how that changed over time.",
@@ -37,10 +46,22 @@ const help: Partial<Record<View, Help>> = {
       "Press the button and read the score",
     ],
     terms: [
-      ["Scenario", "Which mistake we make on purpose. For example: copy an order."],
-      ["Seed", "No need to change it. It just makes the test give the same result if you run it again."],
-      ["Valid source records", "How many orders from the file we test with. 25 is enough."],
-      ["Precision / Recall / F1", "Like an exam grade: 1 means ProofLine caught every mistake and never got it wrong. Closer to 0 is worse."],
+      [
+        "Scenario",
+        "Which mistake we make on purpose. For example: copy an order.",
+      ],
+      [
+        "Seed",
+        "No need to change it. It just makes the test give the same result if you run it again.",
+      ],
+      [
+        "Valid source records",
+        "How many orders from the file we test with. 25 is enough.",
+      ],
+      [
+        "Precision / Recall / F1",
+        "Like an exam grade: 1 means ProofLine caught every mistake and never got it wrong. Closer to 0 is worse.",
+      ],
     ],
   },
 };

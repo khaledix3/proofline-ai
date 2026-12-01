@@ -11,11 +11,17 @@ type Anomaly = {
   typical: number;
   direction: "higher" | "lower";
 };
-type Report = { enough_history: boolean; run_count: number; min_history: number; items: Anomaly[] };
+type Report = {
+  enough_history: boolean;
+  run_count: number;
+  min_history: number;
+  items: Anomaly[];
+};
 
 const decode = (value: unknown): Report => {
   const v = value as Report | null;
-  if (!v || typeof v !== "object" || !Array.isArray(v.items)) throw new Error("Unsupported analytics response");
+  if (!v || typeof v !== "object" || !Array.isArray(v.items))
+    throw new Error("Unsupported analytics response");
   return v;
 };
 
@@ -29,7 +35,13 @@ function sentence(a: Anomaly) {
 }
 
 /** "Something looks unusual": runs that differ a lot from the ones before them. */
-export function Anomalies({ sourceKind, revision }: { sourceKind: string; revision: number }) {
+export function Anomalies({
+  sourceKind,
+  revision,
+}: {
+  sourceKind: string;
+  revision: number;
+}) {
   const report = useResource(
     `/data-health/anomalies${sourceKind ? `?source_kind=${sourceKind}` : ""}`,
     decode,
@@ -44,16 +56,24 @@ export function Anomalies({ sourceKind, revision }: { sourceKind: string; revisi
         )}
       </p>
       {report.loading && <Loading />}
-      {report.error && <p className="anomalies-note">{tr("Could not check for unusual changes right now.")}</p>}
-      {report.data && !report.data.enough_history && (
+      {report.error && (
         <p className="anomalies-note">
-          {tr("Not enough history yet. ProofLine needs at least")} {report.data.min_history + 1}{" "}
-          {tr("files to learn what is normal.")}
+          {tr("Could not check for unusual changes right now.")}
         </p>
       )}
-      {report.data && report.data.enough_history && report.data.items.length === 0 && (
-        <p className="anomalies-ok">{tr("Nothing unusual. Every file looks like the ones before it.")}</p>
+      {report.data && !report.data.enough_history && (
+        <p className="anomalies-note">
+          {tr("Not enough history yet. ProofLine needs at least")}{" "}
+          {report.data.min_history + 1} {tr("files to learn what is normal.")}
+        </p>
       )}
+      {report.data &&
+        report.data.enough_history &&
+        report.data.items.length === 0 && (
+          <p className="anomalies-ok">
+            {tr("Nothing unusual. Every file looks like the ones before it.")}
+          </p>
+        )}
       {report.data && report.data.items.length > 0 && (
         <ul>
           {report.data.items.map((a) => (

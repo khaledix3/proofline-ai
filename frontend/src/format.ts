@@ -56,5 +56,7 @@ export function runLabel(run: {
         ? `${tr("Practice:")} ${tr(scenarioNames[scenario] ?? scenario.replace(/_/g, " "))}`
         : name;
   const count = run.counts?.source_count;
-  return typeof count === "number" ? `${label} (${count} ${tr("orders")})` : label;
+  return typeof count === "number"
+    ? `${label} (${count} ${tr("orders")})`
+    : label;
 }

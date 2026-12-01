@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.datasets.source import (RetailSubset, DATASET_URL, DOWNLOAD_URL, CITATION, MAPPING_VERSION,
                                  source_identity, map_line, classify_line)
 from app.models import (DatasetImport, DatasetSourceRecord, RawOrder, CleanOrder, RejectedOrder,
-                        PipelineRun, ReportedOrder, Incident, utc_now)
+                        PipelineRun, ReportedOrder, utc_now)
 from app.pipeline.service import persist_raw_orders, persist_order_outcomes, reconcile_counts
 from app.pipeline.reporting import publish_reporting
 from app.pipeline.validation import COLUMNS

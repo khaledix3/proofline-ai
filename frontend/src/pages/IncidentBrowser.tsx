@@ -43,13 +43,14 @@ export function IncidentBrowser({
       <section className="incident-list">
         <div className="list-title">
           <h2>{tr("Pick a problem")}</h2>
-          
         </div>
         {rows.loading && <Loading text={tr("Loading incidents\u2026")} />}
         {rows.error && <Notice error>{rows.error}</Notice>}
         {validRows?.length === 0 && (
           <Empty title={tr("No incidents in this scope")}>
-            {tr("Nothing to fix here. Try another filter, or check your own file above.")}
+            {tr(
+              "Nothing to fix here. Try another filter, or check your own file above.",
+            )}
           </Empty>
         )}
         {validRows?.map((item) => (
@@ -64,7 +65,8 @@ export function IncidentBrowser({
                 <Icon name="incident" />
               </span>
               <Badge>
-                {item.affected_count} {tr(item.affected_count === 1 ? "order" : "orders")}
+                {item.affected_count}{" "}
+                {tr(item.affected_count === 1 ? "order" : "orders")}
               </Badge>
             </div>
             <strong>{labels[item.incident_type]}</strong>

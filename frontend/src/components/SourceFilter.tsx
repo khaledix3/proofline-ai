@@ -14,9 +14,7 @@ export function SourceFilter({
         <option value="">{tr("All data")}</option>
         <option value="local_demo">{tr("Practice examples")}</option>
         <option value="uci_real">{tr("Real data")}</option>
-        <option value="uci_controlled">
-          {tr("Planted mistakes")}
-        </option>
+        <option value="uci_controlled">{tr("Planted mistakes")}</option>
       </select>
     </label>
   );
