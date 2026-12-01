@@ -45,6 +45,8 @@ async function mockApi(page: Page) {
       return json({ enough_history: true, run_count: 8, min_history: 5, items: [
         { run_id: "run-7", source_name: "upload: shop-orders-monday.csv", metric: "source_count", value: 20, typical: 100.5, direction: "lower" },
       ] });
+    if (path === "/assistant/chat")
+      return json({ mode: "ai", reply: "هاي مشكلة «سجلات مكررة»: نفس الطلب انسجّل مرتين، زي لما الكاشير يمرّر نفس الغرض مرتين. هاد بيخلي المبيعات تطلع أكبر من الحقيقة. الحل: خلّي نسخة وحدة من كل طلب. بتقدر تجرّب الإصلاح بأمان من تاب «صلّحها بأمان»." });
     if (path === "/pipeline-runs/upload") return json(upload, 201);
     if (path === "/pipeline-runs") return json({ items: [run], total: 1, limit: 20, offset: 0 });
     if (path === "/incidents") return json({ items: [incident], limit: 20, offset: 0 });
@@ -98,3 +100,14 @@ for (const slug of ["runs", "audits", "health", "lab"]) {
     });
   });
 }
+
+test("help chat answers about the open problem", async ({ page }, info) => {
+  await page.addInitScript(() => localStorage.setItem("proofline-language", "ar"));
+  await mockApi(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "ساعدني" }).click();
+  await page.screenshot({ path: `e2e-results/shots/${info.project.name}-chat-open.jpg`, type: "jpeg", quality: 60 });
+  await page.getByRole("button", { name: "اشرحلي المشكلة المفتوحة ببساطة" }).click();
+  await expect(page.locator(".assistant-msg.assistant").last()).toContainText("سجلات مكررة");
+  await page.screenshot({ path: `e2e-results/shots/${info.project.name}-chat-answer.jpg`, type: "jpeg", quality: 60 });
+});
