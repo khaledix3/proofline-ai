@@ -35,6 +35,7 @@ jobs:
           alembic upgrade head
           python benchmarks/pipeline_speed.py 10000
           python benchmarks/pipeline_speed.py 100000
+          python benchmarks/pipeline_speed.py 20000 --profile | grep -E "BENCHMARK|cumtime|app/|sqlalchemy/orm/session.py.*(flush|commit)" | head -45
 
   docker:
     runs-on: ubuntu-latest

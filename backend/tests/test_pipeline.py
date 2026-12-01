@@ -311,6 +311,10 @@ def test_api_upload_csv(db_engine):
             assert bad.json()['detail']['error'] == 'BAD_HEADER'
             empty = client.post('/pipeline-runs/upload', json={'csv': ','.join(COLUMNS) + '\n'}, headers=mine)
             assert empty.json()['detail']['error'] == 'NO_ROWS'
+            # An upload without a recorded owner (made before ownership existed) is hidden from everyone.
+            with Session(db_engine) as session:
+                legacy_id = service.execute_pipeline(session, csv, 'upload: legacy.csv')
+            assert legacy_id not in ids(mine) and legacy_id not in ids(other)
             # Rate limit: 10 uploads per visitor per hour.
             for _ in range(9):
                 assert client.post('/pipeline-runs/upload', json={'csv': csv}, headers=mine).status_code == 201

@@ -88,10 +88,10 @@ Measured in CI on a standard GitHub runner with PostgreSQL 16 (`benchmarks/pipel
 
 | Orders | Time | Orders / second |
 |---:|---:|---:|
-| 10,000 | 5.3 s | ~1,900 |
-| 100,000 | 93 s | ~1,070 |
+| 10,000 | 2.4 s | ~4,100 |
+| 100,000 | 29 s | ~3,400 |
 
-Every row is stored at every stage for record-level evidence, which costs speed. Batching inserts and moving validation to a columnar engine (DuckDB/Polars) are the next steps for million-row files.
+Profiling-driven: removing a quadratic lookup in duplicate evidence and switching to batched inserts made 100k orders **3.2x faster** (93 s → 29 s). Every row is still stored at every stage for record-level evidence; moving validation to a columnar engine (DuckDB/Polars) is the next step for million-row files.
 
 ## Run locally
 
@@ -121,7 +121,8 @@ npx playwright test                         # end-to-end (needs: npm i --no-save
 ## Roadmap
 
 - [x] LLM-assisted investigation (Gemini / OpenAI, evidence-constrained, deterministic fallback)
-- [ ] Faster ingestion for million-row files (batched inserts, columnar validation)
+- [x] Batched inserts (3.2x faster)
+- [ ] Columnar validation for million-row files
 - [ ] Authentication and a public read-only demo
 - [ ] More incident types
 

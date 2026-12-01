@@ -41,8 +41,9 @@ def duplicate_evidence(session: Session, run_id: str) -> dict | None:
     if (expected_duplicates != {row.raw_order_id for row in actual_duplicates}
             or {(row.order_id, row.raw_order_id) for row in clean} != set(first.items())):
         raise ValueError("Duplicate evidence does not match persisted processing outcomes")
+    raw_data_by_id = {source.id: source.original_data for source in raw}
     for row in actual_duplicates:
-        order, _ = validate(next(source.original_data for source in raw if source.id == row.raw_order_id))
+        order, _ = validate(raw_data_by_id[row.raw_order_id])
         if row.duplicate_of_raw_id != first[order.order_id]:
             raise ValueError("Duplicate rejection does not reference the first accepted source")
     output_rows = session.scalars(select(ReportedOrder).where(ReportedOrder.run_id == run_id)).all()

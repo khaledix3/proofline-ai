@@ -2,7 +2,7 @@ from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import insert, select
 from sqlalchemy.orm import Session
 
 from app.models import CleanOrder, PipelineRun, RawOrder, RejectedOrder, PipelineContract, RecordArrival, utc_now
@@ -53,19 +53,23 @@ def persist_raw_orders(session: Session, source: str, source_name: str, *,
                                     lateness_threshold_seconds=threshold, ingestion_timestamp=arrival_time,
                                     time_source="injected_clock" if ingested_at is not None else "system_clock"))
         session.flush()
-        raw_records = [RawOrder(run_id=run_id, row_number=row.row_number,
-                                original_record=row.original_record, original_data=row.data) for row in parsed.rows]
-        session.add_all(raw_records)
-        session.flush()
-        for raw in raw_records:
+        # Batched inserts (one round trip per batch, not per row); ids come back in input order.
+        raw_ids = session.scalars(
+            insert(RawOrder).returning(RawOrder.id, sort_by_parameter_order=True),
+            [{"run_id": run_id, "row_number": row.row_number, "original_record": row.original_record,
+              "original_data": row.data} for row in parsed.rows]).all() if parsed.rows else []
+        arrivals = []
+        for raw_id, row in zip(raw_ids, parsed.rows):
             event_time = None
-            if schema_version == "orders.v2" and isinstance(raw.original_data.get("event_timestamp"), str):
+            if schema_version == "orders.v2" and isinstance(row.data.get("event_timestamp"), str):
                 try:
-                    event_time = parse_event_timestamp(raw.original_data["event_timestamp"])
+                    event_time = parse_event_timestamp(row.data["event_timestamp"])
                 except ValueError:
                     pass  # Keep faulty values in raw; explicit validation rejects them.
-            session.add(RecordArrival(run_id=run_id, raw_order_id=raw.id,
-                                      event_timestamp=event_time, arrival_timestamp=arrival_time))
+            arrivals.append({"run_id": run_id, "raw_order_id": raw_id,
+                             "event_timestamp": event_time, "arrival_timestamp": arrival_time})
+        if arrivals:
+            session.execute(insert(RecordArrival), arrivals)
     return run_id
 
 
@@ -75,7 +79,9 @@ def persist_order_outcomes(session: Session, run_id: str) -> None:
     version = contract.schema_version if contract else "orders.v1"
     policy = contract.column_policy if contract else "reject"
     accepted_ids: dict[str, int] = {}
-    raw_orders = session.scalars(select(RawOrder).where(RawOrder.run_id == run_id).order_by(RawOrder.row_number)).all()
+    raw_orders = session.execute(select(RawOrder.id, RawOrder.original_data)
+                                 .where(RawOrder.run_id == run_id).order_by(RawOrder.row_number)).all()
+    rejected_rows, clean_rows = [], []
     for raw in raw_orders:
         order, reason = validate_contract_order(raw.original_data, version, policy)
         duplicate_of = None
@@ -84,12 +90,16 @@ def persist_order_outcomes(session: Session, run_id: str) -> None:
             if duplicate_of is not None:
                 reason = "DUPLICATE_ORDER_ID"
         if reason:
-            session.add(RejectedOrder(run_id=run_id, raw_order_id=raw.id,
-                                      reason_code=reason, duplicate_of_raw_id=duplicate_of))
+            rejected_rows.append({"run_id": run_id, "raw_order_id": raw.id,
+                                  "reason_code": reason, "duplicate_of_raw_id": duplicate_of})
         else:
             assert order is not None
-            session.add(CleanOrder(run_id=run_id, raw_order_id=raw.id, **asdict(order)))
+            clean_rows.append({"run_id": run_id, "raw_order_id": raw.id, **asdict(order)})
             accepted_ids[order.order_id] = raw.id
+    if rejected_rows:
+        session.execute(insert(RejectedOrder), rejected_rows)
+    if clean_rows:
+        session.execute(insert(CleanOrder), clean_rows)
     session.flush()
 
 

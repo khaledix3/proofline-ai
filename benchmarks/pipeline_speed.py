@@ -29,11 +29,20 @@ def make_csv(n: int, seed: int = 7) -> str:
 
 def main() -> None:
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 10_000
+    profile = "--profile" in sys.argv
     source = make_csv(n)
     with Session(get_engine()) as session:
+        if profile:
+            import cProfile
+            import pstats
+            profiler = cProfile.Profile()
+            profiler.enable()
         started = time.perf_counter()
         execute_pipeline(session, source, f"benchmark_{n}.csv")
         seconds = time.perf_counter() - started
+        if profile:
+            profiler.disable()
+            pstats.Stats(profiler).sort_stats("cumulative").print_stats(25)
     print(f"BENCHMARK rows={n} seconds={seconds:.2f} rows_per_second={n / seconds:,.0f}")
 
 
