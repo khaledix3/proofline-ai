@@ -5,7 +5,7 @@ from hashlib import sha256
 from fastapi import HTTPException, Request
 from sqlalchemy import and_, func, select
 
-from app.models import VisitorUpload, utc_now
+from app.models import PipelineRun, VisitorUpload, utc_now
 
 VISIBLE_FOR = timedelta(hours=24)
 PER_CLIENT_PER_HOUR = 10
@@ -35,7 +35,10 @@ def hidden_upload_runs(token: str | None):
         mine = and_(VisitorUpload.token_hash == digest(token),
                     VisitorUpload.created_at > utc_now() - VISIBLE_FOR)
         query = query.where(~mine)
-    return query
+    # Uploads made before ownership was recorded have no owner: hide them from everyone.
+    legacy = select(PipelineRun.id).where(PipelineRun.source_name.like("upload: %"),
+                                          ~PipelineRun.id.in_(select(VisitorUpload.run_id)))
+    return query.union(legacy)
 
 
 def check_rate_limit(session, token: str, client: str) -> None:
