@@ -19,10 +19,11 @@ export function AssistantChat({ view }: { view: View }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  const end = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
 
+  // Scroll only the message list (scrollIntoView would also shift the panel and the page).
   useEffect(() => {
-    end.current?.scrollIntoView?.({ block: "end" });
+    if (body.current) body.current.scrollTop = body.current.scrollHeight;
   }, [messages, busy, open]);
 
   const send = async (content: string) => {
@@ -73,7 +74,7 @@ export function AssistantChat({ view }: { view: View }) {
           ×
         </button>
       </header>
-      <div className="assistant-body">
+      <div className="assistant-body" ref={body}>
         {messages.length === 0 && (
           <>
             <p className="assistant-hello">
@@ -94,7 +95,6 @@ export function AssistantChat({ view }: { view: View }) {
           </p>
         ))}
         {busy && <p className="assistant-msg assistant typing">{tr("Thinking…")}</p>}
-        <div ref={end} />
       </div>
       <form
         className="assistant-input"
