@@ -79,12 +79,12 @@ it("uses Arabic and RTL, retains technical route names, and toggles to English",
   expect(document.documentElement).toHaveAttribute("lang", "ar");
   expect(await screen.findByText("الخادم متصل")).toBeInTheDocument();
   expect(
-    screen.getByRole("heading", { name: "مساحة التحقيق" }),
+    screen.getByRole("heading", { name: "المشاكل المكتشفة" }),
   ).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText("اللغة"), { target: { value: "en" } });
   expect(document.documentElement).toHaveAttribute("dir", "ltr");
   expect(
-    await screen.findByRole("heading", { name: "Investigation workspace" }),
+    await screen.findByRole("heading", { name: "Problems found" }),
   ).toBeInTheDocument();
   expect(fetch.mock.calls.some(([url]) => String(url) === "/api/health")).toBe(
     true,

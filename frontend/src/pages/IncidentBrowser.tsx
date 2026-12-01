@@ -41,7 +41,7 @@ export function IncidentBrowser({
     <div className="incident-layout">
       <section className="incident-list">
         <div className="list-title">
-          <h2>{tr("Recorded incidents")}</h2>
+          <h2>{tr("Problems found")}</h2>
           <span className="count">{validRows?.length ?? "—"}</span>
         </div>
         {rows.loading && <Loading text={tr("Loading incidents\u2026")} />}

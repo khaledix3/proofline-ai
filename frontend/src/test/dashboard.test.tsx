@@ -201,7 +201,7 @@ describe("dashboard navigation and real counts", () => {
     mockApi();
     render(<App />);
     await screen.findByText("Backend connected");
-    fireEvent.click(screen.getByRole("button", { name: "Runs" }));
+    fireEvent.click(screen.getByRole("button", { name: "Data uploads" }));
     expect(
       await screen.findByText("Synthetic test fixture"),
     ).toBeInTheDocument();

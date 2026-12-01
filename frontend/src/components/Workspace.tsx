@@ -9,6 +9,7 @@ import { BusinessImpactView } from "./BusinessImpactView";
 import { EvidenceView } from "./EvidenceView";
 import { InvestigationView } from "./InvestigationView";
 import { LineageView } from "./LineageView";
+import { PlainExplainer } from "./PlainExplainer";
 import { ReplayView } from "./ReplayView";
 import { SourceView } from "./SourceView";
 
@@ -20,6 +21,11 @@ import { SourceView } from "./SourceView";
  */
 export type Tab = "Overview" | "Lineage" | "Fix & Replay";
 const tabs: Tab[] = ["Overview", "Lineage", "Fix & Replay"];
+const tabLabels: Record<Tab, string> = {
+  Overview: "What happened",
+  Lineage: "Where it came from",
+  "Fix & Replay": "Fix it safely",
+};
 
 export function Workspace({
   incident,
@@ -70,13 +76,17 @@ export function Workspace({
             aria-selected={tab === item}
             onClick={() => setTab(item)}
           >
-            {tr(item)}
+            {tr(tabLabels[item])}
           </button>
         ))}
       </div>
       <div className="tab-content" role="tabpanel">
         {tab === "Overview" && (
           <div className="stack">
+            <PlainExplainer incident={incident} />
+            <details className="disclosure technical">
+              <summary>{tr("Technical details")}</summary>
+              <div className="stack">
             <EvidenceView incident={incident} />
             {trace.loading && <Loading />}
             {trace.error && <Notice error>{trace.error}</Notice>}
@@ -108,6 +118,8 @@ export function Workspace({
                 <SourceView source={trace.data.run.source} />
               </details>
             )}
+              </div>
+            </details>
           </div>
         )}
         {tab === "Lineage" && (

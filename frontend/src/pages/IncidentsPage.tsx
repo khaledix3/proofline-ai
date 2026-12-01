@@ -43,11 +43,11 @@ export function IncidentsPage({
           </span>
           <div>
             <strong>{tr("ProofLine finds silent data-pipeline failures.")}</strong>
-            <p>
-              {tr(
-                "Pick an incident to see the evidence, trace where it came from, estimate its impact, and simulate a safe fix. Original data is never changed.",
-              )}
-            </p>
+            <ol className="steps">
+              <li>{tr("Pick a problem from the list")}</li>
+              <li>{tr("Read what happened in simple words")}</li>
+              <li>{tr("Try a safe fix (your real data is never touched)")}</li>
+            </ol>
           </div>
           <button
             className="ghost"

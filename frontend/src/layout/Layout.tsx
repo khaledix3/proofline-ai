@@ -3,13 +3,17 @@ import { tr, type Language } from "../i18n";
 import { Badge, Icon } from "../ui";
 import type { View } from "../router";
 
-const nav: [View, string][] = [
-  ["Incidents", "incident"],
-  ["Runs", "runs"],
-  ["Saved audits", "replay"],
-  ["Data Health", "health"],
-  ["Reliability Lab", "shield"],
+const mainNav: [View, string, string][] = [
+  ["Incidents", "incident", "Problems found"],
+  ["Runs", "runs", "Data uploads"],
 ];
+const advancedNav: [View, string, string][] = [
+  ["Saved audits", "replay", "Saved audits"],
+  ["Data Health", "health", "Data Health"],
+  ["Reliability Lab", "shield", "Reliability Lab"],
+];
+export const viewTitle = (view: View) =>
+  [...mainNav, ...advancedNav].find(([key]) => key === view)?.[2] ?? view;
 
 export function Layout({
   view,
@@ -48,12 +52,24 @@ export function Layout({
           </span>
         </a>
         <nav aria-label={tr("Main navigation")}>
-          {nav.map(([label, icon]) => (
+          {mainNav.map(([key, icon, label]) => (
             <button
-              className={view === label ? "active" : ""}
-              aria-current={view === label ? "page" : undefined}
-              key={label}
-              onClick={() => navigate(label)}
+              className={view === key ? "active" : ""}
+              aria-current={view === key ? "page" : undefined}
+              key={key}
+              onClick={() => navigate(key)}
+            >
+              <Icon name={icon} />
+              {tr(label)}
+            </button>
+          ))}
+          <span className="nav-group">{tr("Advanced")}</span>
+          {advancedNav.map(([key, icon, label]) => (
+            <button
+              className={`secondary-nav ${view === key ? "active" : ""}`}
+              aria-current={view === key ? "page" : undefined}
+              key={key}
+              onClick={() => navigate(key)}
             >
               <Icon name={icon} />
               {tr(label)}
@@ -68,13 +84,7 @@ export function Layout({
       </aside>
       <main>
         <header className="topbar">
-          <h1 className="topbar-title">
-            {view === "Incidents"
-              ? tr("Investigation workspace")
-              : view === "Runs"
-                ? tr("Pipeline overview")
-                : tr(view)}
-          </h1>
+          <h1 className="topbar-title">{tr(viewTitle(view))}</h1>
           <div className="top-actions">
             <Badge
               tone={
