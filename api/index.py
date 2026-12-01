@@ -40,9 +40,29 @@ def _prepare() -> None:
         from alembic import command
         from alembic.config import Config
 
+        from alembic.script import ScriptDirectory
+        from sqlalchemy import create_engine, text
+
         cfg = Config(str(ROOT / "alembic.ini"))
         cfg.set_main_option("script_location", str(ROOT / "backend" / "migrations"))
-        command.upgrade(cfg, "head")
+        head = ScriptDirectory.from_config(cfg).get_current_head()
+        # Cold starts are the slow part: skip migrations and seeding when the
+        # database is already up to date and has data (one quick query).
+        engine = create_engine(os.environ["DATABASE_URL"], connect_args={"connect_timeout": 15})
+        try:
+            with engine.connect() as connection:
+                try:
+                    current = connection.execute(text("SELECT version_num FROM alembic_version")).scalar()
+                    has_runs = connection.execute(text("SELECT EXISTS (SELECT 1 FROM pipeline_runs)")).scalar()
+                except Exception:
+                    current, has_runs = None, False
+        finally:
+            engine.dispose()
+        if current == head and has_runs:
+            _done = True
+            return
+        if current != head:
+            command.upgrade(cfg, "head")
 
         client = TestClient(backend)
         runs = client.get("/pipeline-runs").json()

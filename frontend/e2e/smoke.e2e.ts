@@ -47,7 +47,10 @@ async function mockApi(page: Page) {
       ] });
     if (path === "/assistant/chat")
       return json({ mode: "ai", reply: "هاي مشكلة «سجلات مكررة»: نفس الطلب انسجّل مرتين، زي لما الكاشير يمرّر نفس الغرض مرتين. هاد بيخلي المبيعات تطلع أكبر من الحقيقة. الحل: خلّي نسخة وحدة من كل طلب. بتقدر تجرّب الإصلاح بأمان من تاب «صلّحها بأمان»." });
-    if (path === "/pipeline-runs/upload") return json(upload, 201);
+    if (path === "/smart-import/preview")
+      return json({ columns: ["order_id", "customer_id", "quantity", "unit_price", "order_date"], row_count: 5, method: "rules",
+        mapping: { order_id: "order_id", customer_id: "customer_id", quantity: "quantity", unit_price: "unit_price", order_date: "order_date" } });
+    if (path === "/smart-import/check") return json(upload);
     if (path === "/pipeline-runs") return json({ items: [run], total: 1, limit: 20, offset: 0 });
     if (path === "/incidents") return json({ items: [incident], limit: 20, offset: 0 });
     return json({ detail: "not mocked" }, 404);
@@ -110,4 +113,19 @@ test("help chat answers about the open problem", async ({ page }, info) => {
   await page.getByRole("button", { name: "اشرحلي المشكلة المفتوحة ببساطة" }).click();
   await expect(page.locator(".assistant-msg.from-assistant").last()).toContainText("سجلات مكررة");
   await page.screenshot({ path: `e2e-results/shots/${info.project.name}-chat-answer.jpg`, type: "jpeg", quality: 60 });
+});
+
+test("any file: columns are read and can be corrected, then clean file is offered", async ({ page }, info) => {
+  await page.addInitScript(() => localStorage.setItem("proofline-language", "ar"));
+  await mockApi(page);
+  await page.route("**/api/smart-import/preview", (route) =>
+    route.fulfill({ json: { columns: ["رقم الطلب", "اسم الزبون", "العدد", "سعر الحبة", "يوم الطلب", "ملاحظات"], row_count: 120, method: "ai",
+      mapping: { order_id: "رقم الطلب", customer_id: "اسم الزبون", quantity: "العدد", unit_price: "سعر الحبة", order_date: "يوم الطلب" } } }));
+  await page.goto("/");
+  await page.locator('input[type="file"]').setInputFiles({ name: "طلبات-المحل.xlsx", mimeType: "application/octet-stream", buffer: Buffer.from("PK fake") });
+  await expect(page.locator(".try-mapping")).toContainText("الذكاء الاصطناعي");
+  await page.locator(".try").screenshot({ path: `e2e-results/shots/${info.project.name}-smart-mapping.jpg`, type: "jpeg", quality: 60 });
+  await page.getByRole("button", { name: "افحص بياناتي" }).click();
+  await expect(page.getByRole("button", { name: /نزّل الملف النظيف/ })).toBeVisible();
+  await page.locator(".try").screenshot({ path: `e2e-results/shots/${info.project.name}-smart-result.jpg`, type: "jpeg", quality: 60 });
 });

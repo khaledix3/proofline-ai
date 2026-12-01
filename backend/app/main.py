@@ -33,3 +33,6 @@ app.include_router(lab_router)
 
 from app.assistant.routes import router as assistant_router
 app.include_router(assistant_router)
+
+from app.smartimport.routes import router as smart_import_router
+app.include_router(smart_import_router)
