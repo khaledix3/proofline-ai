@@ -1,0 +1,159 @@
+/* ---- Try your own data ---- */
+.try {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: var(--space-5) var(--space-6);
+  margin-bottom: var(--space-5);
+}
+.try-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.try h2 {
+  font-size: 20px;
+  margin-bottom: 4px;
+  color: var(--color-text);
+}
+.try-head p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--color-muted);
+}
+.try-drop {
+  margin-top: var(--space-4);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+.try textarea {
+  width: 100%;
+  margin-top: var(--space-3);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  resize: vertical;
+}
+.try-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+  flex-wrap: wrap;
+}
+.try-actions small {
+  color: var(--color-muted);
+  font-size: 12px;
+  max-width: 520px;
+}
+.try .primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-surface);
+  font-size: 14px;
+  padding: 10px 18px;
+}
+.try-error {
+  margin: var(--space-3) 0 0;
+  color: #e5484d;
+  font-size: 14px;
+}
+.try-result {
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-accent-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.try-result p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--color-text);
+}
+
+.try-guide {
+  margin-top: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg);
+}
+.try-guide summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--color-text);
+}
+.try-guide ul {
+  margin: var(--space-3) 0;
+  padding-inline-start: 20px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--color-text);
+}
+.try-guide table {
+  width: 100%;
+  font-size: 14px;
+}
+.try-guide th,
+.try-guide td {
+  text-align: start;
+  padding: 6px 10px;
+  color: var(--color-text);
+}
+.try-sample {
+  margin: var(--space-3) 0 4px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.try-guide pre {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 13px;
+  overflow-x: auto;
+}
+
+.try-quick {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.try-rejected {
+  margin-top: var(--space-4);
+}
+.try-rejected h3 {
+  font-size: 16px;
+  margin-bottom: var(--space-2);
+  color: var(--color-text);
+}
+.try-rejected table {
+  width: 100%;
+  font-size: 14px;
+}
+.try-rejected th,
+.try-rejected td {
+  text-align: start;
+  padding: 6px 10px;
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+}

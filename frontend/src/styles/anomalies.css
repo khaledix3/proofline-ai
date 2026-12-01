@@ -1,0 +1,41 @@
+/* ---- Unusual changes ---- */
+.anomalies {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-5);
+}
+.anomalies h2 {
+  font-size: 18px;
+  margin-bottom: 4px;
+  color: var(--color-text);
+}
+.anomalies-intro,
+.anomalies-note {
+  font-size: 14px;
+  color: var(--color-muted);
+  margin: 0 0 var(--space-2);
+}
+.anomalies-ok {
+  font-size: 15px;
+  color: #1d9e75;
+  margin: var(--space-2) 0 0;
+}
+.anomalies ul {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+}
+.anomalies li {
+  font-size: 15px;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+}
+.anomalies li span {
+  color: #d85a30;
+}

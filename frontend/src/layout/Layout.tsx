@@ -98,8 +98,16 @@ export function Layout({
             </label>
             <button
               className="icon-button"
-              aria-label={tr(theme === "dark" ? "Switch to light mode" : "Switch to dark mode")}
-              title={tr(theme === "dark" ? "Switch to light mode" : "Switch to dark mode")}
+              aria-label={tr(
+                theme === "dark"
+                  ? "Switch to light mode"
+                  : "Switch to dark mode",
+              )}
+              title={tr(
+                theme === "dark"
+                  ? "Switch to light mode"
+                  : "Switch to dark mode",
+              )}
               onClick={() => {
                 const next: Theme = theme === "dark" ? "light" : "dark";
                 setTheme(next);

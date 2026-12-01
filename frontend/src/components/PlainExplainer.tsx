@@ -2,11 +2,15 @@ import { tr } from "../i18n";
 import type { Incident, IncidentType } from "../types";
 
 /** Plain-language explanation of each problem type, for non-specialists. */
-const plain: Record<IncidentType, { what: string; why: string; example: string; todo: string }> = {
+const plain: Record<
+  IncidentType,
+  { what: string; why: string; example: string; todo: string }
+> = {
   MISSING_RECORDS: {
     what: "Some orders arrived, but never made it into the final report.",
     why: "Reports and dashboards show less than what really happened, so sales look lower than they are.",
-    example: "Like a shop where 10 customers paid but the end-of-day sheet only lists 9.",
+    example:
+      "Like a shop where 10 customers paid but the end-of-day sheet only lists 9.",
     todo: "Find the missing orders and add them to the report again.",
   },
   DUPLICATE_RECORDS: {
@@ -18,13 +22,15 @@ const plain: Record<IncidentType, { what: string; why: string; example: string; 
   SCHEMA_DRIFT: {
     what: "The incoming file changed its shape (a column was renamed, added or removed).",
     why: "The system may silently read the wrong column or skip data.",
-    example: "Like a form where \"Price\" was moved to a different box without telling anyone.",
+    example:
+      'Like a form where "Price" was moved to a different box without telling anyone.',
     todo: "Ask whoever sends the file to keep the same columns, or update the system to match.",
   },
   LATE_ARRIVING_DATA: {
     what: "Some data showed up later than expected.",
     why: "Reports made before it arrived were incomplete.",
-    example: "Like a delivery that arrives after the store has already counted its stock.",
+    example:
+      "Like a delivery that arrives after the store has already counted its stock.",
     todo: "Re-run the report after all the data has arrived.",
   },
 };

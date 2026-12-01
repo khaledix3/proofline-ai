@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.lineage.service import start_read_snapshot
 from app.models import Incident, ReplayAudit
 from app.replay.errors import ReplayRejected
-from app.replay.inputs import canonical_json, fingerprint
+from app.replay.inputs import fingerprint
 from app.replay.operations import SUPPORTED
 
 

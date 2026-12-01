@@ -92,11 +92,7 @@ export function Intro() {
         </article>
         <article>
           <span className="intro-tag demo">{tr("Practice examples")}</span>
-          <p>
-            {tr(
-              "Small made-up examples to play with.",
-            )}
-          </p>
+          <p>{tr("Small made-up examples to play with.")}</p>
         </article>
       </div>
     </section>

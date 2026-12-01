@@ -63,7 +63,11 @@ export function RunsPage({
       {runs.loading && <Loading text={tr("Loading pipeline runs…")} />}
       {runs.error && <Notice error>{runs.error}</Notice>}
       {runs.data && (
-        <RunsTable rows={runs.data.items} total={runs.data.total} inspect={inspect} />
+        <RunsTable
+          rows={runs.data.items}
+          total={runs.data.total}
+          inspect={inspect}
+        />
       )}
       <div className="pager">
         <button

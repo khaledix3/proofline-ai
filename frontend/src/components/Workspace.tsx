@@ -68,10 +68,15 @@ export function Workspace({
           </p>
         </div>
         <Badge tone="amber">
-          {incident.affected_count} {tr(incident.affected_count === 1 ? "order" : "orders")}
+          {incident.affected_count}{" "}
+          {tr(incident.affected_count === 1 ? "order" : "orders")}
         </Badge>
       </header>
-      <div className="tabs" role="tablist" aria-label={tr("Incident inspection")}>
+      <div
+        className="tabs"
+        role="tablist"
+        aria-label={tr("Incident inspection")}
+      >
         {tabs.map((item) => (
           <button
             key={item}
@@ -90,37 +95,37 @@ export function Workspace({
             <details className="disclosure technical">
               <summary>{tr("Technical details")}</summary>
               <div className="stack">
-            <EvidenceView incident={incident} />
-            {trace.loading && <Loading />}
-            {trace.error && <Notice error>{trace.error}</Notice>}
-            {incidentTrace && (
-              <div className="evidence-summary">
-                <p>
-                  {tr("Evidence completeness:")}{" "}
-                  <strong>
-                    {human(incidentTrace.summary.evidence_completeness)}
-                  </strong>
-                </p>
-                {incidentTrace.evidence_gaps.map((gap, index) => (
-                  <Notice key={index}>
-                    {human(gap.code)}
-                    {gap.raw_order_id !== undefined
-                      ? ` · raw #${gap.raw_order_id}`
-                      : ""}
-                  </Notice>
-                ))}
-              </div>
-            )}
-            <BusinessImpactView
-              incident={incident}
-              lineage={() => setTab("Lineage")}
-            />
-            {trace.data && trace.data.scope.run_id === incident.run_id && (
-              <details className="disclosure">
-                <summary>{tr("Source details")}</summary>
-                <SourceView source={trace.data.run.source} />
-              </details>
-            )}
+                <EvidenceView incident={incident} />
+                {trace.loading && <Loading />}
+                {trace.error && <Notice error>{trace.error}</Notice>}
+                {incidentTrace && (
+                  <div className="evidence-summary">
+                    <p>
+                      {tr("Evidence completeness:")}{" "}
+                      <strong>
+                        {human(incidentTrace.summary.evidence_completeness)}
+                      </strong>
+                    </p>
+                    {incidentTrace.evidence_gaps.map((gap, index) => (
+                      <Notice key={index}>
+                        {human(gap.code)}
+                        {gap.raw_order_id !== undefined
+                          ? ` · raw #${gap.raw_order_id}`
+                          : ""}
+                      </Notice>
+                    ))}
+                  </div>
+                )}
+                <BusinessImpactView
+                  incident={incident}
+                  lineage={() => setTab("Lineage")}
+                />
+                {trace.data && trace.data.scope.run_id === incident.run_id && (
+                  <details className="disclosure">
+                    <summary>{tr("Source details")}</summary>
+                    <SourceView source={trace.data.run.source} />
+                  </details>
+                )}
               </div>
             </details>
           </div>
@@ -144,7 +149,11 @@ export function Workspace({
             )}
             {scoped && selected.data && (
               <LineageView
-                key={wholeRun ? `run:${incident.run_id}` : `incident:${incident.id}`}
+                key={
+                  wholeRun
+                    ? `run:${incident.run_id}`
+                    : `incident:${incident.id}`
+                }
                 trace={selected.data}
               />
             )}
@@ -154,7 +163,9 @@ export function Workspace({
           <div className="stack">
             <InvestigationView
               incident={incident}
-              onAudit={() => replayRef.current?.scrollIntoView?.({ behavior: "smooth" })}
+              onAudit={() =>
+                replayRef.current?.scrollIntoView?.({ behavior: "smooth" })
+              }
             />
             <div ref={replayRef}>
               <ReplayView incident={incident} />
