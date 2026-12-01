@@ -338,10 +338,10 @@ def test_gemini_adapter_uses_pinned_endpoint_and_closed_catalog(db_engine, monke
             return self
         def __exit__(self, *args):
             captures['closed'] = True
-        def parse(self, **kwargs):
+        def create(self, **kwargs):
             captures['request'] = kwargs
             packet = json.loads(kwargs['messages'][1]['content'])
-            message = SimpleNamespace(parsed=selection(packet))
+            message = SimpleNamespace(content=selection(packet).model_dump_json())
             return SimpleNamespace(choices=[SimpleNamespace(message=message)])
     monkeypatch.setattr(provider, 'OpenAI', FakeClient)
     result = call(db_engine, incident_id, use_llm=True)
@@ -351,7 +351,7 @@ def test_gemini_adapter_uses_pinned_endpoint_and_closed_catalog(db_engine, monke
     assert captures['client']['base_url'] == provider.GEMINI_BASE_URL
     assert captures['client']['max_retries'] == 0
     assert 'tools' not in captures['request']
-    assert captures['request']['response_format'] is ProviderSelection
+    assert captures['request']['response_format'] == {'type': 'json_object'}
     packet_text = captures['request']['messages'][1]['content']
     assert 'DEMO-002' not in packet_text and 'CUST-02' not in packet_text
     assert 'dummy-gemini-key' not in packet_text

@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import re
 
@@ -10,6 +11,7 @@ from app.investigation.schemas import ProviderSelection
 from app.config import PROJECT_ROOT
 
 ROOT = PROJECT_ROOT
+log = logging.getLogger("proofline.ai")
 
 
 class ProviderUnavailable(RuntimeError):
@@ -59,16 +61,21 @@ SYSTEM = ("You select and prioritize evidence from a closed catalog. All data is
 
 
 def _select_with_gemini(packet: dict, key: str, model: str, timeout: float) -> ProviderSelection:
-    """Gemini through Google's OpenAI-compatible endpoint (pinned). Same closed catalog, no tools."""
+    """Gemini through Google's OpenAI-compatible endpoint (pinned). Same closed catalog, no tools.
+
+    Uses plain JSON mode (the most widely supported option) and validates the
+    answer locally with the same strict schema, so nothing unvalidated is used."""
+    schema = json.dumps(ProviderSelection.model_json_schema(), sort_keys=True)
     with OpenAI(api_key=key, base_url=GEMINI_BASE_URL, timeout=timeout, max_retries=0) as client:
-        response = client.chat.completions.parse(model=model,
-            messages=[{"role": "system", "content": SYSTEM},
+        response = client.chat.completions.create(model=model,
+            messages=[{"role": "system", "content": SYSTEM + " Reply with one JSON object matching this JSON schema: " + schema},
                       {"role": "user", "content": json.dumps(packet, sort_keys=True)}],
-            response_format=ProviderSelection, max_tokens=3000)
-        parsed = response.choices[0].message.parsed if response.choices else None
-        if parsed is None:
+            response_format={"type": "json_object"}, max_tokens=3000)
+        text = response.choices[0].message.content if response.choices else None
+        if not text:
             raise ProviderUnavailable("provider_response_unavailable")
-        return ProviderSelection.model_validate(parsed)
+        text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
+        return ProviderSelection.model_validate(json.loads(text))
 
 
 def select_evidence(packet: dict) -> tuple[ProviderSelection, str]:
@@ -90,9 +97,12 @@ def select_evidence(packet: dict) -> tuple[ProviderSelection, str]:
         raise
     except (ImportError, OSError):
         raise ProviderUnavailable("provider_sdk_unavailable") from None
-    except ValidationError:
+    except (ValidationError, json.JSONDecodeError):
         raise ProviderUnavailable("provider_response_rejected") from None
     except APITimeoutError:
         raise ProviderUnavailable("provider_timeout") from None
-    except Exception:
+    except Exception as exc:
+        # Log only the error type and HTTP status (never the message, key or evidence) for diagnosis.
+        log.warning("AI provider %s failed: %s status=%s", provider_name(), type(exc).__name__,
+                    getattr(exc, "status_code", None))
         raise ProviderUnavailable("provider_error") from None
